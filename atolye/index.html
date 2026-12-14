@@ -1818,6 +1818,8 @@ const PRINT_CSS = `
   .rep thead{display:table-header-group}
   .rep tr{page-break-inside:avoid}
   .mono{font-family:Consolas,monospace}
+  .staff{display:flex;justify-content:flex-end;margin-top:34px;page-break-inside:avoid}
+  .staff div{width:260px;text-align:center;font-weight:700;font-size:12px;padding-bottom:70px}
   .meta{color:#444;font-size:10.5px;margin-top:4px}
   @media print{.noprint{display:none}}
   .noprint{position:fixed;bottom:16px;right:16px;box-shadow:0 6px 20px rgba(0,0,0,.25);background:#ff6b1a;color:#fff;border:0;padding:10px 16px;border-radius:8px;font:600 13px system-ui;cursor:pointer}`;
@@ -1829,6 +1831,7 @@ function openPrint(title, body, landscape = false) {
     <style>${PRINT_CSS}${landscape ? '@page{size:A4 landscape;margin:10mm}' : ''}</style></head><body>
     <button class="noprint" onclick="window.print()">Yazdır / PDF olarak kaydet</button>
     ${body}
+    <div class="staff"><div>İşlem Yapan Teknik Personel</div></div>
     <script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>`);
   w.document.close();
 }
