@@ -398,6 +398,14 @@ table.mini tr:last-child td{border-bottom:0}
 .dash-logo{width:62px;height:62px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);padding:2px}
 @media (max-width:820px){.logo-img{width:36px;height:36px}.dash-logo{width:46px;height:46px}}
 .users .sub{font-weight:400}
+/* ---------- ekran yazdırılırsa (Ctrl+P): panel parçalarını gizle ---------- */
+@media print{
+  .sidebar,.topbar,.rp-filters,.page-head .actions,.quick,#toasts,.modal-wrap,.danger-zone,.btn{display:none!important}
+  body{display:block;background:#fff}
+  #view{padding:0;max-width:none}
+  .card,.stat{box-shadow:none;break-inside:avoid}
+  .tbl tbody tr{break-inside:avoid}
+}
 
 </style>
 </head>
@@ -1752,27 +1760,53 @@ function reportsPage() {
 }
 
 function printPeriodReport(d) {
-  const S = DB.settings, s = d.sum;
-  const brk = (title, rows) => `<div><h2>${title}</h2><table>${rows.slice(0, 10).map(([k, n]) => `<tr><td>${esc(k)}</td><td style="text-align:right;width:50px"><b>${n}</b></td></tr>`).join('') || '<tr><td>—</td></tr>'}</table></div>`;
-  openPrint(`Atölye Raporu ${RP.from} - ${RP.to}`, `
-    ${printHead(`<span>Rapor tarihi</span><b style="font-size:15px">${fmtDate(nowStr(), true)}</b><span>${esc(user?.email || '')}</span>`)}
+  const s = d.sum;
+  const longDay = v => v ? parseDt(String(v).slice(0, 10) + ' 00:00:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  const scope = [RP.type || null, RP.unit ? (DB.units.get(RP.unit)?.name || null) : null,
+    RP.status !== 'all' ? RP_STATUS[RP.status] : null, RP.result === '_none' ? 'Sonuç girilmemiş kayıtlar' : (RP.result || null)].filter(Boolean);
+  const brk = (title, rows) => `<div class="pr-brk"><h3>${title}</h3><table>${rows.slice(0, 8).map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${n}</td></tr>`).join('') || '<tr><td>—</td><td></td></tr>'}</table></div>`;
+  const css = `<style>
+    .pr-meta{display:flex;justify-content:center;gap:28px;margin:2px 0 14px;font-size:11.5px;color:#333}
+    .pr-meta b{color:#111}
+    .pr-sum{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #999;margin-bottom:14px}
+    .pr-sum div{padding:8px 12px;border-right:1px solid #ccc;border-bottom:1px solid #ccc}
+    .pr-sum div:nth-child(3n){border-right:0}.pr-sum div:nth-child(n+4){border-bottom:0}
+    .pr-sum small{display:block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:#555}
+    .pr-sum b{font-size:17px}
+    .pr-brks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:6px}
+    .pr-brk h3{font-size:10px;letter-spacing:.07em;text-transform:uppercase;margin:0 0 4px;color:#444}
+    .pr-brk table td{font-size:10px;padding:3px 6px}
+    .pr-brk .n{text-align:right;width:34px;font-weight:700}
+    .pr-list{margin-top:10px}
+    .pr-list th{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em;background:#e9e9e9}
+    .pr-list td{font-size:9.6px;padding:5px 6px;line-height:1.35}
+    .pr-list tbody tr:nth-child(even) td{background:rgba(0,0,0,.025)}
+    .pr-list small{color:#555}
+    .pr-list .c1{width:52px}.pr-list .c2{width:88px}.pr-list .c6{width:92px}
+    .pr-end{margin-top:6px;font-size:9.5px;color:#555;text-align:right}
+  </style>`;
+  openPrint(`Tamir Bakım İşlemleri Raporu ${RP.from} - ${RP.to}`, `${css}
+    ${printHead(`<span>Rapor tarihi</span><b style="font-size:14px">${fmtDate(nowStr())}</b>`)}
     <div class="title">TAMİR BAKIM İŞLEMLERİ RAPORU</div>
-    <p class="subtitle">${esc(rpFilterText())}</p>
-    <div class="sum">
-      <div><small>Toplam kayıt</small><b>${s.total}</b></div><div><small>Teslim edilen</small><b>${s.delivered}</b></div>
-      <div><small>Çalışır teslim</small><b>${s.working}</b></div><div><small>Onarılamadı / hurda</small><b>${s.bad}</b></div>
-      <div><small>Dış servise giden</small><b>${s.ext}</b></div><div><small>Ort. tamir süresi</small><b>${s.avg}</b></div>
+    <div class="pr-meta"><span>Rapor dönemi: <b>${longDay(RP.from)} – ${longDay(RP.to)}</b></span>${scope.length ? `<span>Kapsam: <b>${esc(scope.join(', '))}</b></span>` : ''}</div>
+    <div class="pr-sum">
+      <div><small>Toplam işlem</small><b>${s.total}</b></div><div><small>Teslim edilen</small><b>${s.delivered}</b></div>
+      <div><small>Çalışır teslim edilen</small><b>${s.working}</b></div><div><small>Onarılamayan / hurda</small><b>${s.bad}</b></div>
+      <div><small>Dış servise gönderilen</small><b>${s.ext}</b></div><div><small>Ortalama tamir süresi</small><b>${s.avg}</b></div>
     </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">${brk('Cihaz türüne göre', d.byType)}${brk('Birime göre', d.byUnit)}${brk('Teslim durumuna göre', d.byResult)}</div>
-    <h2>İşlem listesi (${d.list.length} kayıt)</h2>
-    <table class="rep">
-      <thead><tr><th>No</th><th>Geliş</th><th>Teslim</th><th>Birim / Kişi</th><th>Cihaz</th><th>Seri No</th><th>Arıza</th><th>Yapılan işlem / parça</th><th>Sonuç</th><th>Teknisyen</th></tr></thead>
+    <div class="pr-brks">${brk('Cihaz türüne göre', d.byType)}${brk('Birime göre', d.byUnit)}${brk('Sonuca göre', d.byResult)}</div>
+    <h2 class="pr-list-h">İşlem listesi</h2>
+    <table class="rep pr-list">
+      <thead><tr><th class="c1">No</th><th class="c2">Tarih</th><th>Birim / Cihaz</th><th>Arıza</th><th>Yapılan işlem</th><th class="c6">Sonuç</th></tr></thead>
       <tbody>${d.list.map(r => `<tr>
-        <td class="mono">${rno(r)}</td><td>${fmtDate(r.received_at)}</td><td>${r.delivered_at ? fmtDate(r.delivered_at) : esc(r.status)}</td>
-        <td>${esc(r.customer_name || '—')}</td><td>${esc(r.device_type || '')}<br>${esc(devLabel(r))}</td><td class="mono">${esc(r.serial || '')}</td>
-        <td>${esc(r.complaint || '')}</td><td>${esc(r.operations || '—')}${r.parts ? '\nParça: ' + esc(r.parts) : ''}${r.ext_company ? '\nDış servis: ' + esc(r.ext_company) : ''}</td>
-        <td>${esc(r.result || '—')}</td><td>${esc(r.technician || '')}</td></tr>`).join('') || '<tr><td colspan="10" style="text-align:center">Kayıt yok</td></tr>'}</tbody>
-    </table>`, true);
+        <td class="mono">${rno(r)}</td>
+        <td>${fmtDate(r.received_at)}${r.delivered_at ? `<br><small>Teslim: ${fmtDate(r.delivered_at)}</small>` : `<br><small>${esc(r.status)}</small>`}</td>
+        <td><b>${esc(r.customer_name || '—')}</b><br>${esc(r.device_type || '')} · ${esc(devLabel(r))}<br><small class="mono">SN: ${esc(r.serial || '')}</small></td>
+        <td>${esc(r.complaint || '—')}</td>
+        <td>${esc(r.operations || '—')}${r.parts ? `<br><small>Parça: ${esc(r.parts)}</small>` : ''}${r.ext_company ? `<br><small>Dış servis: ${esc(r.ext_company)}</small>` : ''}</td>
+        <td>${esc(r.result || '—')}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center">Bu dönemde kayıt yok</td></tr>'}</tbody>
+    </table>
+    <div class="pr-end">Toplam ${d.list.length} kayıt</div>`);
 }
 
 function exportJson() {
