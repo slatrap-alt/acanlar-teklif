@@ -1721,12 +1721,12 @@ function reportsPage() {
       <div class="grid-3 rp-brk">${brk('Cihaz türüne göre', d.byType)}${brk('Birime göre', d.byUnit)}${brk('Teslim durumuna göre', d.byResult)}</div>
       <section class="card flush">
         ${d.list.length ? `<div class="tbl-wrap"><table class="tbl rp-table">
-          <thead><tr><th>No</th><th>Geliş</th><th>Teslim</th><th>Cihaz</th><th>Seri No</th><th>Birim / Kişi</th><th>Arıza</th><th>Yapılan işlem</th><th>Güncel durum</th><th>Teknisyen</th></tr></thead>
+          <thead><tr><th>No</th><th>Geliş</th><th>Teslim</th><th>Cihaz</th><th>Seri No</th><th>Birim / Kişi</th><th>Arıza</th><th>Yapılan işlem</th><th>Sonuç</th><th>Teknisyen</th></tr></thead>
           <tbody>${d.list.map(r => `<tr data-repair="${r.id}">
             <td class="mono muted nowrap">${rno(r)}</td><td class="nowrap">${fmtDate(r.received_at)}</td><td class="nowrap">${r.delivered_at ? fmtDate(r.delivered_at) : chip(r.status)}</td>
             <td>${devCell(r)}</td><td class="mono nowrap">${esc(r.serial)}</td><td>${esc(r.customer_name || '—')}</td>
             <td class="clip">${esc(r.complaint || '')}</td><td class="clip">${esc(r.operations || '—')}</td>
-            <td class="nowrap">${chip(r.status)}${r.result ? `<div style="margin-top:4px">${resultChip(r.result)}</div>` : ''}</td><td class="nowrap">${esc(r.technician || '—')}</td></tr>`).join('')}</tbody></table></div>`
+            <td>${resultChip(r.result)}</td><td class="nowrap">${esc(r.technician || '—')}</td></tr>`).join('')}</tbody></table></div>`
         : empty('Seçilen ölçütlerde kayıt bulunamadı', 'chart')}
       </section>`;
   };
@@ -1766,12 +1766,12 @@ function printPeriodReport(d) {
     <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px">${brk('Cihaz türüne göre', d.byType)}${brk('Birime göre', d.byUnit)}${brk('Teslim durumuna göre', d.byResult)}</div>
     <h2>İşlem listesi (${d.list.length} kayıt)</h2>
     <table class="rep">
-      <thead><tr><th>No</th><th>Geliş</th><th>Teslim</th><th>Birim / Kişi</th><th>Cihaz</th><th>Seri No</th><th>Arıza</th><th>Yapılan işlem / parça</th><th>Güncel durum</th><th>Teknisyen</th></tr></thead>
+      <thead><tr><th>No</th><th>Geliş</th><th>Teslim</th><th>Birim / Kişi</th><th>Cihaz</th><th>Seri No</th><th>Arıza</th><th>Yapılan işlem / parça</th><th>Sonuç</th><th>Teknisyen</th></tr></thead>
       <tbody>${d.list.map(r => `<tr>
         <td class="mono">${rno(r)}</td><td>${fmtDate(r.received_at)}</td><td>${r.delivered_at ? fmtDate(r.delivered_at) : esc(r.status)}</td>
         <td>${esc(r.customer_name || '—')}</td><td>${esc(r.device_type || '')}<br>${esc(devLabel(r))}</td><td class="mono">${esc(r.serial || '')}</td>
         <td>${esc(r.complaint || '')}</td><td>${esc(r.operations || '—')}${r.parts ? '\nParça: ' + esc(r.parts) : ''}${r.ext_company ? '\nDış servis: ' + esc(r.ext_company) : ''}</td>
-        <td><b>${esc(r.status)}</b>${r.result ? '<br>' + esc(r.result) : ''}</td><td>${esc(r.technician || '')}</td></tr>`).join('') || '<tr><td colspan="10" style="text-align:center">Kayıt yok</td></tr>'}</tbody>
+        <td>${esc(r.result || '—')}</td><td>${esc(r.technician || '')}</td></tr>`).join('') || '<tr><td colspan="10" style="text-align:center">Kayıt yok</td></tr>'}</tbody>
     </table>`, true);
 }
 
@@ -1840,17 +1840,6 @@ const pRow = (k, v) => `<tr><th>${k}</th><td>${esc(v || '—')}</td></tr>`;
 const signBox = (label, name, sub = 'Ad Soyad / İmza') => `<div>${label}<br><b>${esc(name || '')}</b><br><small>${name ? 'İmza' : sub}</small></div>`;
 const extText = r => r.ext_company ? r.ext_company + (r.ext_sent_at ? ` · gönderim ${fmtDay(r.ext_sent_at)}` : '') + (r.ext_sent_at ? (r.ext_returned_at ? ` · dönüş ${fmtDay(r.ext_returned_at)}` : ' · henüz dönmedi') : '') + (r.ext_note ? ` · ${r.ext_note}` : '') : null;
 const warrantyNote = d => `<div class="notice warn">${icon('shield')} Garantili cihaz — garanti bitişi ${fmtDay(d.warranty_until)}. Açmadan önce yetkili servise göndermeyi değerlendirin.</div>`;
-const lastChange = r => {
-  const ls = (r.log || []).filter(l => l.status === r.status).map(l => l.at).sort();
-  return r.status === 'Teslim Edildi' && r.delivered_at ? r.delivered_at : (ls[ls.length - 1] || r.updated_at || r.received_at);
-};
-const currentLine = r => {
-  let t = `${r.status} (${fmtDate(lastChange(r))} itibarıyla)`;
-  if (r.result) t += ` — ${r.result}`;
-  if (r.status === 'Dış Serviste' && r.ext_company) t += ` — ${r.ext_company}${r.ext_sent_at ? ', gönderim ' + fmtDay(r.ext_sent_at) : ''}`;
-  if (r.tested) t += ' — teslimden önce test edildi, çalışır durumda';
-  return t;
-};
 const devLabel = r => [r.brand, r.model].filter(Boolean).join(' ') || r.device_type || 'cihaz';
 
 function defaultReportText(r) {
@@ -1883,8 +1872,8 @@ function printReceipt(r) {
     <table class="kvt">${pRow('Arıza / şikayet', r.complaint)}${pRow('Gelişteki fiziksel durum', r.condition_in || 'Belirtilmedi')}${pRow('Yanında gelenler', r.accessories)}</table>
     <h2>Servis işlemleri</h2>
     <table class="kvt">${pRow('Teknik tespit', r.diagnosis)}${pRow('Yapılan işlemler', r.operations)}${pRow('Kullanılan parçalar', r.parts)}${r.ext_company ? pRow('Dış servis', extText(r)) : ''}${pRow('Teknisyen', r.technician)}</table>
-    <h2>Teslim / güncel durum</h2>
-    <table class="kvt">${pRow('Cihazın güncel durumu', `${r.status} (${fmtDate(lastChange(r), true)} itibarıyla)`)}${pRow('Teslim durumu', r.result || 'Belirtilmedi')}${pRow('Test', r.tested ? 'Teslimden önce test edildi, çalışır durumda' + (r.test_note ? '\n' + r.test_note : '') : (r.test_note || 'Belirtilmedi'))}${r.delivered_at ? pRow('Teslim tarihi', fmtDate(r.delivered_at, true)) : ''}</table>
+    <h2>Teslim</h2>
+    <table class="kvt">${pRow('Durum', r.status)}${pRow('Teslim durumu', r.result || 'Belirtilmedi')}${pRow('Test', r.tested ? 'Teslimden önce test edildi, çalışır durumda' + (r.test_note ? '\n' + r.test_note : '') : (r.test_note || 'Belirtilmedi'))}${r.delivered_at ? pRow('Teslim tarihi', fmtDate(r.delivered_at, true)) : ''}</table>
     ${DB.settings.receipt_note ? `<div class="note">${esc(DB.settings.receipt_note)}</div>` : ''}`);
 }
 
@@ -1901,9 +1890,7 @@ function printTechReport(r) {
     <table class="kvt">${pRow('Bildirilen arıza', r.complaint)}${pRow('Gelişteki fiziksel durum', r.condition_in)}${pRow('Teknik tespit', r.diagnosis)}${pRow('Yapılan işlemler', r.operations)}${pRow('Kullanılan parçalar', r.parts)}${r.ext_company ? pRow('Dış servis', extText(r)) : ''}</table>
     <h2>Değerlendirme</h2>
     <div class="text">${esc(text)}</div>
-    <h2>Cihazın güncel durumu</h2>
-    <table class="kvt">${pRow('Servis durumu', `${r.status} (${fmtDate(lastChange(r), true)} itibarıyla)`)}${pRow('Teslim durumu', r.result || 'Henüz belirlenmedi')}${pRow('Test', r.tested ? 'Teslimden önce test edildi, çalışır durumda' + (r.test_note ? ' — ' + r.test_note : '') : (r.test_note || 'Test bilgisi girilmedi'))}${r.ext_company ? pRow('Dış servis', extText(r)) : ''}${pRow('Teslim tarihi', r.delivered_at ? fmtDate(r.delivered_at, true) : 'Teslim edilmedi')}</table>
-    <div class="verdict">GÜNCEL DURUM: ${esc((r.result || r.status).toLocaleUpperCase('tr-TR'))}</div>`);
+    ${r.result ? `<div class="verdict">SONUÇ: ${esc(r.result.toLocaleUpperCase('tr-TR'))}</div>` : ''}`);
 }
 
 // ---------- genel arama ----------
