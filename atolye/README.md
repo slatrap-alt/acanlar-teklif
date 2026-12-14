@@ -1,7 +1,7 @@
 # Samsun Bilgi İşlem Müdürlüğü — Tamir Bakım Atölyesi Servis Paneli
 
 Yazıcı, tarayıcı, monitör ve bilgisayar tamirlerini **seri numarasıyla** takip eden web paneli.
-Kurulum gerektirmez: GitHub Pages'te açılır, kayıtlar Firebase Firestore'da (`oykum-6de70` projesi) tutulur.
+Kurulum gerektirmez: GitHub Pages'te açılır, kayıtlar yalnızca atölyeye ait ayrı bir Firebase projesinde (`tamir-2182c`) tutulur; diğer programlarla bağlantısı yoktur.
 Aynı hesapla giriş yapan herkes aynı kayıtları anlık görür.
 
 ## Firestore'daki yeni tablolar (koleksiyonlar)
@@ -18,9 +18,8 @@ Aynı hesapla giriş yapan herkes aynı kayıtları anlık görür.
 1. **Adres:** Panel bu deponun GitHub Pages sitesinde `atolye/` klasöründen açılır.
    Panel `https://slatrap-alt.github.io/acanlar-teklif/atolye/` adresinde açılır.
 2. **Firestore kuralı (bir kez, yönetici yapar):** Panele kendi hesabınızla ilk girişte, ekranda sizin kullanıcı kimliğinizle
-   hazırlanmış kural bloğu çıkar. "Kuralı kopyala" deyip [Firebase konsolu → Firestore → Kurallar](https://console.firebase.google.com/project/oykum-6de70/firestore/rules)
-   sayfasında, diğer kuralları silmeden `match /databases/{database}/documents {` satırının altına yapıştırın ve **Yayınla**'ya basın.
-   Daha önce eklenmiş `atolye_…` satırları varsa önce silin.
+   hazırlanmış kural bloğu çıkar. "Kuralı kopyala" deyip [Firebase konsolu → Firestore → Kurallar](https://console.firebase.google.com/project/tamir-2182c/firestore/rules)
+   sayfasındaki her şeyin yerine yapıştırın ve **Yayınla**'ya basın (bu proje sadece atölyeye ait).
 3. **Kullanıcı eklemek:** Panelde *Ayarlar → Kullanıcılar → Kullanıcı ekle*. Arkadaşınız kendi e-posta/şifresiyle girer.
    Bu hesaplar yalnızca atölye panelini görür; yetkisi *Yetkiyi kaldır* ile anında alınır.
 
