@@ -458,6 +458,12 @@ table.mini tr:last-child td{border-bottom:0}
 .pbar .fill{height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent),#ffa46b)}
 @media (max-width:1150px){.dash-row3{grid-template-columns:1fr 1fr}.dash-row2{grid-template-columns:1fr}}
 @media (max-width:820px){.dash-row3{grid-template-columns:1fr}}
+.mstat{list-style:none;margin:0;padding:12px 18px 16px}
+.mstat li{padding:6px 0}
+.mstat .pt{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;color:var(--ink-2)}
+.mstat .pt b{color:var(--ink)}
+.mstat .tb{height:7px;background:var(--line-2);border-radius:8px;overflow:hidden}
+.mstat .fill{height:100%;border-radius:8px;background:var(--c);min-width:3px}
 
 </style>
 </head>
@@ -1190,15 +1196,20 @@ function dashExtras() {
     return `not ekledi: <span class="muted">“${esc(l.note || '')}”</span>`;
   };
 
-  // bu ay kim ne yaptı
+  // bu ay yapılanlar (toplam)
   const ms = monthStartStr();
-  const people = {};
-  for (const a of acts) if (a.at >= ms && a.by) {
-    const p = people[a.by] || (people[a.by] = { n: 0, done: 0 });
-    p.n++; if (a.status === 'Teslim Edildi') p.done++;
-  }
-  const ppl = Object.entries(people).sort((a, b) => b[1].n - a[1].n);
-  const maxP = Math.max(1, ...ppl.map(([, v]) => v.n));
+  const mActs = acts.filter(a => a.at >= ms);
+  const mt = {
+    total: mActs.length,
+    opened: mActs.filter(a => a.note === 'Servis kaydı açıldı').length,
+    delivered: mActs.filter(a => a.status === 'Teslim Edildi').length,
+    status: mActs.filter(a => a.status && a.note !== 'Servis kaydı açıldı' && a.status !== 'Teslim Edildi').length,
+    updates: mActs.filter(a => a.kind === 'update' && !a.status).length,
+    notes: mActs.filter(a => !a.status && a.kind !== 'update' && a.note !== 'Servis kaydı açıldı').length,
+  };
+  const mRows = [['Açılan servis kaydı', mt.opened, 'st-received'], ['Teslim edilen cihaz', mt.delivered, 'st-done'],
+    ['Durum değişikliği', mt.status, 'st-review'], ['Kayıt güncellemesi', mt.updates, 'st-repair'], ['Eklenen not', mt.notes, 'st-parts']];
+  const maxM = Math.max(1, ...mRows.map(r => r[1]));
 
   // sık arıza yapan cihazlar
   const repeat = [...DB.devices.values()].map(devView).filter(d => d.repair_count >= 2)
@@ -1239,12 +1250,9 @@ function dashExtras() {
         ${mList(late.slice(0, 4), r => devRow(r, dayBadge(daysSince(r.received_at)), `${esc(r.status)} · ${esc(r.customer_name || '—')}`), 'Geciken iş yok')}
       </section>
       <section class="card kcard">
-        <div class="khead plain"><span class="kic">${icon('users')}</span><div><h3>Bu ay işlem yapanlar</h3><small>${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()}</small></div></div>
-        ${ppl.length ? `<ul class="ppl">${ppl.map(([email, v]) => `<li>
-          <span class="avatar sm">${esc(initials(nameOf(email)))}</span>
-          <div class="pbar"><div class="pt"><b>${esc(nameOf(email))}</b><span>${v.n} işlem${v.done ? ` · ${v.done} teslim` : ''}</span></div>
-          <div class="tb"><div class="fill" style="width:${v.n / maxP * 100}%"></div></div></div></li>`).join('')}</ul>`
-        : `<div class="mempty">${icon('users')}<span>Bu ay henüz işlem yok</span></div>`}
+        <div class="khead plain"><span class="kic">${icon('chart')}</span><div><h3>Bu ay yapılanlar</h3><small>${MONTHS[new Date().getMonth()]} ${new Date().getFullYear()} · tüm atölye</small></div><b class="kcount" style="cursor:default">${mt.total}</b></div>
+        ${mt.total ? `<ul class="mstat">${mRows.map(([k, n, cls]) => `<li class="${cls}"><div class="pt"><span>${k}</span><b>${n}</b></div><div class="tb"><div class="fill" style="width:${n / maxM * 100}%"></div></div></li>`).join('')}</ul>`
+        : `<div class="mempty">${icon('chart')}<span>Bu ay henüz işlem yok</span></div>`}
       </section>
       <section class="card kcard">
         <div class="khead plain"><span class="kic">${icon('wrench')}</span><div><h3>Sık arızalanan cihazlar</h3><small>2 ve üzeri kez servise gelenler</small></div></div>
