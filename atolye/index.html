@@ -406,6 +406,7 @@ table.mini tr:last-child td{border-bottom:0}
   .card,.stat{box-shadow:none;break-inside:avoid}
   .tbl tbody tr{break-inside:avoid}
 }
+.rp-brk-opt{margin:0 6px 0 0;font-size:13px}
 
 </style>
 </head>
@@ -1326,6 +1327,7 @@ function settingsPage() {
           <div class="actions">
             <button class="btn outline" id="jsonBtn">${icon('download')} Tam yedek indir (JSON)</button>
             <button class="btn outline" id="csvBtn2">${icon('download')} Servis kayıtları (Excel/CSV)</button>
+            <label class="btn outline">${icon('download')} Yedekten geri yükle (JSON)<input type="file" id="jsonIn" accept=".json,application/json" hidden></label>
           </div>
         </section>
       </div>
@@ -1338,6 +1340,7 @@ function settingsPage() {
   $('#logout2').onclick = () => auth.signOut();
   $('#jsonBtn').onclick = exportJson;
   $('#addUserBtn').onclick = userForm;
+  $('#jsonIn').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) importJson(f); };
   loadUsers();
   $('#csvBtn2').onclick = () => exportCsv();
 }
@@ -1642,7 +1645,7 @@ function exportCsv(list = null, name = 'servis_kayitlari') {
 
 // ---------- raporlar ----------
 const monthStartStr = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
-const RP = { from: monthStartStr(), to: today(), by: 'activity', status: 'all', type: '', unit: '', result: '' };
+const RP = { from: monthStartStr(), to: today(), by: 'activity', status: 'all', type: '', unit: '', result: '', brk: false };
 const RP_BY = { activity: 'İşlem gören (geliş veya teslim)', received: 'Geliş tarihine göre', delivered: 'Teslim tarihine göre' };
 const RP_STATUS = { all: 'Tümü', delivered: 'Teslim edilenler', open: 'Atölyede olanlar', ext: 'Dış serviste olanlar', cancel: 'İptal edilenler' };
 
@@ -1694,6 +1697,7 @@ function reportsPage() {
     <div class="page-head">
       <div><h1>Raporlar</h1><p class="muted">Seçilen tarihlerde işlem gören cihazların raporu</p></div>
       <div class="actions">
+        <label class="check rp-brk-opt"><input type="checkbox" id="rpBrk" ${RP.brk ? 'checked' : ''}> Dağılım tablolarını çıktıya ekle</label>
         <button class="btn outline" id="rpCsv">${icon('download')} Excel'e aktar</button>
         <button class="btn primary" id="rpPrint">${icon('printer')} Yazdır / PDF</button>
       </div>
@@ -1753,6 +1757,7 @@ function reportsPage() {
     [RP.from, RP.to] = ranges[b.dataset.q];
     form.from.value = RP.from; form.to.value = RP.to; load();
   });
+  $('#rpBrk').onchange = e => { RP.brk = e.target.checked; };
   $('#rpPrint').onclick = () => printPeriodReport(reportData());
   $('#rpCsv').onclick = () => exportCsv(reportData().list, 'rapor');
   load();
@@ -1794,7 +1799,7 @@ function printPeriodReport(d) {
       <div><small>Çalışır teslim edilen</small><b>${s.working}</b></div><div><small>Onarılamayan / hurda</small><b>${s.bad}</b></div>
       <div><small>Dış servise gönderilen</small><b>${s.ext}</b></div><div><small>Ortalama tamir süresi</small><b>${s.avg}</b></div>
     </div>
-    <div class="pr-brks">${brk('Cihaz türüne göre', d.byType)}${brk('Birime göre', d.byUnit)}${brk('Sonuca göre', d.byResult)}</div>
+    ${RP.brk ? `<div class="pr-brks">${brk('Cihaz türüne göre', d.byType)}${brk('Birime göre', d.byUnit)}${brk('Sonuca göre', d.byResult)}</div>` : ''}
     <h2 class="pr-list-h">İşlem listesi</h2>
     <table class="rep pr-list">
       <thead><tr><th class="c1">No</th><th class="c2">Tarih</th><th>Birim / Cihaz</th><th>Arıza</th><th>Yapılan işlem</th><th class="c6">Sonuç</th></tr></thead>
@@ -1807,6 +1812,33 @@ function printPeriodReport(d) {
         <td>${esc(r.result || '—')}</td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center">Bu dönemde kayıt yok</td></tr>'}</tbody>
     </table>
     <div class="pr-end">Toplam ${d.list.length} kayıt</div>`);
+}
+
+async function importJson(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { return toast('Dosya okunamadı: geçerli bir yedek (JSON) değil', 'err'); }
+  const units = data.units || [], devices = data.devices || [], repairs = data.repairs || [];
+  if (!Array.isArray(repairs) || !Array.isArray(devices)) return toast('Bu dosya atölye yedeği değil', 'err');
+  if (!await confirmBox(`Yedekte <b>${devices.length}</b> cihaz, <b>${repairs.length}</b> servis kaydı ve <b>${units.length}</b> birim/kişi var.
+    Bu veritabanına aktarılsın mı? Aynı kimlikteki kayıtların üzerine yazılır, diğer kayıtlar silinmez.`, 'Aktar')) return;
+  const ops = [];
+  const strip = o => { const { id, ...rest } = o; return rest; };
+  units.forEach(u => u.id && ops.push([ref('units', u.id), strip(u)]));
+  devices.forEach(d => d.id && ops.push([ref('devices', d.id), strip(d)]));
+  repairs.forEach(r => r.id && ops.push([ref('repairs', r.id), strip(r)]));
+  if (data.settings) ops.push([ref('settings', 'genel'), { ...data.settings }]);
+  const maxNo = Math.max(0, ...repairs.map(r => +r.no || 0), +(DB.settings && 0));
+  const cur = await ref('settings', 'sayac').get().catch(() => null);
+  ops.push([ref('settings', 'sayac'), { last: Math.max(maxNo, cur?.exists ? cur.data().last || 0 : 0) }]);
+  toast('Aktarılıyor…');
+  try {
+    for (let i = 0; i < ops.length; i += 400) {
+      const b = db.batch();
+      ops.slice(i, i + 400).forEach(([r, v]) => b.set(r, v));
+      await b.commit();
+    }
+    toast(`Aktarım tamamlandı: ${ops.length} kayıt`);
+  } catch (e) { toast(fbError(e), 'err'); }
 }
 
 function exportJson() {
