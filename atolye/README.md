@@ -33,6 +33,14 @@ Aynı hesapla giriş yapan herkes aynı kayıtları anlık görür.
 
 ## Özellikler
 
+- **Raporlar ekranı:** tarih aralığı (bu ay, geçen ay, son 3 ay, bu yıl…), durum, cihaz türü, birim ve teslim durumuna göre filtre; özet + liste; **Yazdır / PDF** ve Excel çıktısı
+- **Teslim durumu:** Tamir edildi-çalışıyor, kısmen onarıldı, arıza bulunamadı, onarılamadı, yetkili servise gönderildi, hurdaya ayrılması uygun + "test edildi" işareti
+- **Gelişteki fiziksel durum** (çizik, kırık vb.)
+- **Dış servis takibi:** firma, gönderim/dönüş tarihi, takip no; "Dış Serviste" durumu
+- **Garanti bitiş tarihi:** garantili cihaz gelince uyarı
+- **Teknik rapor / hurda tespit tutanağı:** tek tuşla, imza alanlarıyla (imza isimleri Ayarlar'dan)
+- Logo; panelde, servis formunda ve raporlarda
+
 - Seri numarası okutunca cihaz tanınır; daha önce kaç kez geldiği ve sahibi otomatik gelir
 - Durum akışı: Teslim Alındı → İnceleniyor → Parça Bekleniyor → Tamir Ediliyor → Hazır → Teslim Edildi (+ İptal)
 - Her durum değişikliği ve not, tarih ve kullanıcıyla işlem geçmişine yazılır
