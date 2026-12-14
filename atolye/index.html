@@ -1,0 +1,1620 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamir Bakım Atölyesi — Servis Paneli</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff6b1a'/%3E%3Cpath d='M19.6 9.4a5 5 0 0 0-6.8 6.6L7 21.8 10.2 25l5.8-5.8a5 5 0 0 0 6.6-6.8l-3 3-2.7-.6-.6-2.7z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+[hidden]{display:none!important}
+:root{
+  --bg:#f3f4f6; --surface:#fff; --ink:#15171c; --ink-2:#3b404a; --muted:#7a808c;
+  --line:#e6e8ec; --line-2:#f0f1f4;
+  --side:#121419; --side-2:#1c1f27; --side-ink:#c3c7cf;
+  --accent:#ff6b1a; --accent-soft:#fff1e8; --accent-line:#ffd3b8;
+  --radius:12px;
+  --shadow:0 1px 2px rgba(16,18,24,.04),0 4px 16px rgba(16,18,24,.05);
+  --font:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","JetBrains Mono",Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);font-size:14px;line-height:1.45;color:var(--ink);background:var(--bg);display:flex;-webkit-font-smoothing:antialiased}
+body.noscroll{overflow:hidden}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,h4{letter-spacing:-.01em}
+.ico{width:18px;height:18px;flex:none;vertical-align:middle}
+.ico.big{width:26px;height:26px}
+.mono{font-family:var(--mono);font-size:.93em;letter-spacing:.01em}
+.muted{color:var(--muted)}
+.small{font-size:12.5px}
+.spacer{flex:1}
+kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;color:var(--muted);background:#fafbfc}
+
+/* ---------- sidebar ---------- */
+.sidebar{width:248px;flex:none;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:12px;align-items:center;padding:4px 8px 22px}
+.logo{width:40px;height:40px;border-radius:11px;background:var(--accent);display:grid;place-items:center;color:#fff;flex:none;box-shadow:0 6px 18px rgba(255,107,26,.35)}
+.logo .ico{width:22px;height:22px}
+.brand b{display:block;color:#fff;font-size:13.5px;line-height:1.25}
+.brand small{color:#7d828d;font-size:11.5px}
+nav a,.side-foot a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:9px;color:var(--side-ink);font-weight:500;margin-bottom:2px;transition:background .15s,color .15s}
+nav a:hover,.side-foot a:hover{background:var(--side-2);color:#fff}
+nav a.active,.side-foot a.active{background:var(--side-2);color:#fff;box-shadow:inset 3px 0 0 var(--accent)}
+nav a.active .ico{color:var(--accent)}
+.badge{margin-left:auto;background:var(--accent);color:#fff;font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px}
+.badge:empty{display:none}
+.side-foot{margin-top:auto;border-top:1px solid #23262e;padding-top:12px}
+.conn{display:flex;align-items:center;gap:8px;font-size:12px;color:#7d828d;padding:8px 12px}
+.pulse{width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.18)}
+.conn.off .pulse{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.2)}
+.conn.off{color:#fca5a5}
+
+/* ---------- main / topbar ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;display:flex;gap:12px;align-items:center;padding:14px 28px;background:rgba(243,244,246,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.gsearch{position:relative;flex:1;max-width:580px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 10px 0 12px;color:var(--muted);transition:border-color .15s,box-shadow .15s}
+.gsearch:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gsearch input{border:0;outline:0;flex:1;padding:10px 0;font:inherit;background:transparent;color:var(--ink);box-shadow:none!important}
+.gresults{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(0,0,0,.14);padding:6px;max-height:70vh;overflow:auto;color:var(--ink)}
+.gresults h6{margin:8px 10px 4px;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.gresults .item{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;cursor:pointer;width:100%;border:0;background:none;text-align:left;font:inherit;color:inherit}
+.gresults .item .ico{color:var(--muted)}
+.gresults .item:hover,.gresults .item.sel{background:var(--bg)}
+.gresults .item small{display:block;color:var(--muted);font-size:12px}
+.gresults .none{padding:14px;color:var(--muted);text-align:center}
+#view{padding:26px 28px 70px;max-width:1440px;width:100%}
+
+.page-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{margin:0;font-size:25px;letter-spacing:-.025em}
+.page-head p{margin:4px 0 0}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:500;margin-bottom:14px}
+.back:hover{color:var(--ink)}
+.sec-h{font-size:16px;margin:28px 0 14px}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;background:#fff;color:var(--ink);transition:.15s;white-space:nowrap;line-height:1.2}
+.btn:hover{border-color:#cdd1d8;background:#fcfcfd}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(255,107,26,.25)}
+.btn.primary:hover{filter:brightness(.95);background:var(--accent)}
+.btn.ghost{background:transparent;border-color:transparent}
+.btn.ghost:hover{background:rgba(0,0,0,.04)}
+.btn.outline{background:#fff}
+.btn.danger{background:#dc2626;border-color:#dc2626;color:#fff}
+.btn.danger-text{color:#dc2626}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn .ico{width:16px;height:16px}
+.btn:disabled{opacity:.6;cursor:default}
+.icon-btn{border:0;background:none;padding:6px;border-radius:8px;cursor:pointer;color:var(--muted);display:grid;place-items:center}
+.icon-btn:hover{background:var(--bg);color:var(--ink)}
+.link{color:var(--accent);font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.link:hover{text-decoration:underline}
+
+/* ---------- cards & stats ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 20px}
+.card.flush{padding:0;overflow:hidden}
+.card h3{margin:0 0 14px;font-size:15px}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.card-head h3{margin:0}
+.stack{display:flex;flex-direction:column;gap:14px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px;position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
+.stat[data-goto-status],.stat[data-href]{cursor:pointer}
+.stat[data-goto-status]:hover,.stat[data-href]:hover{transform:translateY(-1px);border-color:#d6d9df}
+.stat .k{color:var(--ink-2);font-size:13px;font-weight:600;display:flex;align-items:center;gap:10px}
+.stat .ic{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--c-bg);color:var(--c)}
+.stat .v{font-size:30px;font-weight:750;letter-spacing:-.03em;margin:12px 0 0;line-height:1.1}
+.stat .s{font-size:12px;color:var(--muted);margin-top:4px}
+
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.dash-grid{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin-bottom:14px}
+
+.sbar{display:grid;grid-template-columns:140px 1fr 30px;align-items:center;gap:12px;padding:7px 8px;margin:0 -8px;border-radius:8px;font-size:13px;cursor:pointer}
+.sbar:hover{background:var(--bg)}
+.sbar .tb{height:8px;background:var(--line-2);border-radius:8px;overflow:hidden}
+.sbar .fill{height:100%;border-radius:8px;background:var(--c);min-width:4px;transition:width .5s}
+.sbar b{text-align:right}
+.type-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line-2)}
+.type-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:20px;background:var(--bg);color:var(--ink-2)}
+.type-pill .ico{width:14px;height:14px}
+
+.months{display:flex;align-items:stretch;gap:14px;height:200px}
+.month{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.month .area{flex:1;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.month .bar{width:100%;max-width:48px;background:linear-gradient(180deg,var(--accent),#ffa46b);border-radius:7px 7px 3px 3px;min-height:4px;transition:height .5s}
+.month.cur .bar{background:linear-gradient(180deg,#15171c,#3b404a)}
+.month .n{font-size:13px;font-weight:700;margin-bottom:5px}
+.month small{color:var(--muted);font-size:11.5px}
+.month .rev{font-size:11px;color:var(--ink-2);font-weight:600}
+
+/* ---------- table ---------- */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600;padding:11px 16px;background:#fafbfc;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:11px 16px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.tbl tbody tr{cursor:pointer;transition:background .1s}
+.tbl tbody tr:hover{background:#fbf8f6}
+.tbl tbody tr:last-child td{border-bottom:0}
+.r{text-align:right}
+.nowrap{white-space:nowrap}
+.clip{max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-2)}
+.dev-cell{display:flex;gap:11px;align-items:center}
+.dev-cell .ic{width:34px;height:34px;border-radius:9px;background:var(--bg);display:grid;place-items:center;color:var(--ink-2);flex:none}
+.dev-cell b{font-weight:600}
+.dev-cell small,.sub{display:block;color:var(--muted);font-size:12px}
+
+/* ---------- chips ---------- */
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px 3px 8px;border-radius:20px;white-space:nowrap;background:var(--c-bg);color:var(--c);line-height:1.5}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-received{--c:#475569;--c-bg:#eef1f5}
+.st-review{--c:#2563eb;--c-bg:#e8f0fe}
+.st-parts{--c:#b45309;--c-bg:#fdf3e1}
+.st-repair{--c:#7c3aed;--c-bg:#f1ebfe}
+.st-ready{--c:#15803d;--c-bg:#e3f5e9}
+.st-done{--c:#0f766e;--c-bg:#ddf1ef}
+.st-cancel{--c:#b91c1c;--c-bg:#fde8e8}
+.st-money{--c:#c2410c;--c-bg:#ffeddf}
+.flag{font-size:10px;font-weight:800;color:#fff;background:#dc2626;padding:2px 6px;border-radius:4px;letter-spacing:.05em;margin-left:6px;vertical-align:middle}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.search-inline{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px;color:var(--muted);flex:1;min-width:260px;max-width:420px}
+.search-inline:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search-inline input{border:0;outline:0;padding:9px 0;font:inherit;flex:1;background:transparent;color:var(--ink);box-shadow:none!important}
+.seg{display:flex;gap:3px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px;flex-wrap:wrap}
+.seg button{border:0;background:none;font:inherit;font-size:13px;font-weight:500;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--ink-2);white-space:nowrap}
+.seg button:hover{background:var(--bg)}
+.seg button.on{background:var(--ink);color:#fff}
+.count-note{font-size:12.5px;color:var(--muted);margin:0 0 10px 2px}
+
+/* ---------- forms ---------- */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;min-width:0}
+.field>span{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+input,select,textarea{font:inherit;color:var(--ink);background:#fff;border:1px solid #d9dce2;border-radius:9px;padding:9px 11px;outline:0;transition:border-color .15s,box-shadow .15s;width:100%}
+textarea{resize:vertical;min-height:64px;line-height:1.45}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+input.big{font-size:17px;padding:12px 14px;letter-spacing:.03em}
+.section-title{display:flex;align-items:center;gap:10px;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-2);margin:4px 0 12px}
+.section-title .num{width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:11.5px;letter-spacing:0}
+.section-title.sep{margin-top:20px;padding-top:18px;border-top:1px dashed var(--line)}
+.notice{padding:10px 12px;border-radius:9px;font-size:13px;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+.notice.info{background:#eef4ff;color:#1e4fd6}
+.found-card{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent-line);margin-bottom:14px}
+.found-card>.ico{color:var(--accent)}
+.found-card small{display:block;color:var(--ink-2);margin-top:2px}
+.found-card .link{margin-left:auto}
+.ac-field{position:relative}
+.ac-list{position:absolute;z-index:5;top:100%;left:0;right:0;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.13);padding:4px;max-height:260px;overflow:auto}
+.ac-list button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;font:inherit;cursor:pointer}
+.ac-list button:hover{background:var(--bg)}
+.ac-list small{display:block;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin:-6px 0 12px}
+.hint.ok{color:#15803d;font-weight:600}
+
+/* ---------- modal ---------- */
+.modal-wrap{position:fixed;inset:0;background:rgba(15,17,22,.45);backdrop-filter:blur(2px);display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;z-index:100;overflow:auto;animation:fade .15s}
+.modal-wrap.top{z-index:110}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:520px;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:pop .18s ease-out;display:flex;flex-direction:column;max-height:92vh}
+.modal.lg{max-width:780px}
+.modal.xl{max-width:1100px}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.modal-head h2{margin:0;font-size:17px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.modal-body{padding:20px 22px;overflow:auto}
+.modal-foot{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:14px 22px;border-top:1px solid var(--line);background:#fafbfc;border-radius:0 0 16px 16px}
+@keyframes pop{from{transform:translateY(8px) scale(.985);opacity:0}}
+@keyframes fade{from{opacity:0}}
+
+/* ---------- repair detail ---------- */
+.repair-layout{display:grid;grid-template-columns:1fr 290px;gap:24px}
+.repair-side{border-left:1px solid var(--line);padding-left:22px}
+.repair-side h4{margin:0 0 14px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.info-strip{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.info-block{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:11px;transition:.15s;min-width:0}
+.info-block:hover{border-color:var(--accent);background:#fffaf7}
+.info-block>.ico{color:var(--accent)}
+.info-block div{min-width:0}
+.info-block small{display:block;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.info-block b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-block span{font-size:12.5px;color:var(--ink-2)}
+.track{display:flex;gap:2px;margin-bottom:18px;background:var(--bg);border-radius:11px;padding:4px;overflow-x:auto}
+.track button{flex:1;border:0;background:none;font:inherit;font-size:12px;font-weight:600;color:var(--muted);padding:8px 6px;border-radius:8px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.track button::before{content:"";width:7px;height:7px;border-radius:50%;border:2px solid currentColor;flex:none}
+.track button.past{color:var(--ink-2)}
+.track button.past::before{background:currentColor}
+.track button.on{background:#fff;color:var(--c);box-shadow:var(--shadow)}
+.track button.on::before{background:currentColor}
+.track button:hover:not(.on){background:rgba(255,255,255,.6)}
+.cancel-row{display:flex;justify-content:flex-end;margin:-10px 0 12px}
+.cancel-row button{border:0;background:none;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.cancel-row button:hover,.cancel-row button.on{color:#b91c1c}
+.log{list-style:none;margin:0;padding:0;max-height:420px;overflow:auto}
+.log li{display:flex;gap:11px;padding:0 0 16px;position:relative}
+.log li::before{content:"";position:absolute;left:4px;top:14px;bottom:0;width:1px;background:var(--line)}
+.log li:last-child::before{display:none}
+.log .dot{width:9px;height:9px;border-radius:50%;background:var(--c,#a3aab5);margin-top:5px;flex:none;box-shadow:0 0 0 3px #fff}
+.log b{font-size:13px}
+.log p{margin:2px 0;font-size:13px;color:var(--ink-2);white-space:pre-line}
+.log small{color:var(--muted);font-size:11.5px}
+.log-add{display:flex;gap:6px;margin-top:6px}
+.log-add input{padding:7px 10px}
+
+/* ---------- device / customer pages ---------- */
+.hero{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.hero-ic{width:64px;height:64px;border-radius:16px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none;font-size:22px;font-weight:700}
+.hero-ic .ico{width:32px;height:32px}
+.hero-main{flex:1;min-width:240px}
+.hero h1{margin:2px 0 0;font-size:22px;letter-spacing:-.02em}
+.hero .kicker{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.meta-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:10px;color:var(--ink-2);font-size:13px}
+.meta-row>span,.meta-row>a{display:inline-flex;align-items:center;gap:6px}
+.meta-row .ico{width:15px;height:15px;color:var(--muted)}
+.serial-pill{font-family:var(--mono);background:var(--ink);color:#fff;padding:4px 10px;border-radius:7px;font-size:13px;cursor:pointer;letter-spacing:.03em}
+.serial-pill:hover{background:#2b2f38}
+.note{margin:12px 0 0;padding:10px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;color:#78350f;font-size:13px;white-space:pre-line}
+.mini-stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin:18px -20px -18px}
+.mini-stats>div{padding:14px 20px;border-right:1px solid var(--line)}
+.mini-stats>div:last-child{border-right:0}
+.mini-stats small{color:var(--muted);font-size:12px;display:block;margin-bottom:3px}
+.mini-stats b{font-size:18px;letter-spacing:-.02em}
+
+.timeline{list-style:none;margin:0;padding:0}
+.tl-item{display:grid;grid-template-columns:70px 1fr;gap:0;position:relative;padding-bottom:14px;cursor:pointer}
+.tl-item::before{content:"";position:absolute;left:85px;top:0;bottom:0;width:2px;background:var(--line)}
+.tl-item:first-child::before{top:18px}
+.tl-item:last-child::before{bottom:auto;height:18px}
+.tl-item::after{content:"";position:absolute;left:80px;top:16px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid var(--accent)}
+.tl-date{text-align:right;padding-top:9px}
+.tl-date b{display:block;font-size:19px;line-height:1.1}
+.tl-date small{color:var(--muted);font-size:11.5px}
+.tl-card{margin-left:38px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:14px 16px;transition:border-color .15s,transform .15s}
+.tl-item:hover .tl-card{border-color:var(--accent-line);transform:translateX(2px)}
+.tl-head{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;margin:0}
+.kv dt{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);padding-top:2px}
+.kv dd{margin:0;white-space:pre-line;color:var(--ink-2)}
+.tl-foot{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line-2);font-size:12.5px;color:var(--muted)}
+.tl-foot span{display:inline-flex;align-items:center;gap:5px}
+.tl-foot .ico{width:14px;height:14px}
+
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.dev-card{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+.dev-card:hover{border-color:var(--accent-line);transform:translateY(-1px)}
+.dev-card .ic{width:40px;height:40px;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.dev-card div{min-width:0}
+.dev-card b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dev-card small{color:var(--muted);font-size:12px;display:block}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:700;flex:none}
+.danger-zone{margin-top:28px;display:flex;justify-content:flex-end}
+
+.empty{padding:50px 20px;text-align:center;color:var(--muted)}
+.empty .ico{width:38px;height:38px;opacity:.45;margin-bottom:8px}
+.empty p{margin:0}
+.loading{padding:60px;text-align:center;color:var(--muted)}
+
+.url-box{font-family:var(--mono);background:var(--bg);padding:8px 8px 8px 12px;border-radius:9px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.settings .card p{margin-top:0}
+
+/* ---------- toasts ---------- */
+#toasts{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{background:var(--ink);color:#fff;padding:11px 16px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);font-weight:500;animation:pop .2s;transition:opacity .3s,transform .3s;max-width:380px}
+.toast.err{background:#b91c1c}
+.toast.out{opacity:0;transform:translateY(6px)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1150px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .dash-grid{grid-template-columns:1fr}
+  .repair-layout{grid-template-columns:1fr}
+  .repair-side{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:18px}
+}
+@media (max-width:820px){
+  body{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:sticky;top:0;z-index:30;flex-direction:row;align-items:center;padding:8px 10px;gap:6px;overflow-x:auto}
+  .brand{padding:0 6px 0 0}
+  .brand-text{display:none}
+  .logo{width:34px;height:34px}
+  nav{display:flex;gap:2px}
+  nav a,.side-foot a{margin:0;padding:9px 10px}
+  nav a .lbl,.side-foot a .lbl{display:none}
+  .side-foot{margin:0 0 0 auto;border:0;padding:0;display:flex}
+  .conn{display:none}
+  .topbar{position:static;padding:10px 12px}
+  .topbar .btn .lbl,.gsearch kbd{display:none}
+  #view{padding:18px 12px 60px}
+  .grid-2,.grid-3,.info-strip{grid-template-columns:1fr}
+  .stats{gap:10px}
+  .stat .v{font-size:24px}
+  .mini-stats{grid-template-columns:repeat(2,1fr)}
+  .mini-stats>div:nth-child(2){border-right:0}
+  .modal-wrap{padding:0}
+  .modal{border-radius:0;max-height:100vh;min-height:100vh}
+  .kv{grid-template-columns:1fr}
+  .tl-item{grid-template-columns:52px 1fr}
+  .tl-item::before{left:63px}.tl-item::after{left:58px}
+  .tl-card{margin-left:26px}
+}
+
+/* ---------- giriş & veritabanı ---------- */
+.login-screen{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:20px;background:radial-gradient(1200px 600px at 10% -10%,#2a1a10 0%,transparent 60%),var(--side)}
+.login-card{width:100%;max-width:400px;background:#fff;border-radius:18px;padding:30px 28px;box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.login-card .logo{margin-bottom:18px;width:48px;height:48px}
+.login-card h1{margin:0 0 4px;font-size:19px;line-height:1.3}
+.login-card p{margin:0 0 20px}
+.login-card .btn{width:100%;justify-content:center;padding:12px}
+.login-err{background:#fde8e8;color:#b91c1c;padding:9px 12px;border-radius:9px;font-size:13px;margin-bottom:14px}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:12px;color:#9aa0ab;overflow:hidden}
+.user-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.user-chip button{border:0;background:none;color:#9aa0ab;cursor:pointer;padding:4px;border-radius:6px;display:grid}
+.user-chip button:hover{background:var(--side-2);color:#fff}
+.conn.sync .pulse{background:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+pre.code{background:#15171c;color:#e5e7eb;padding:14px 16px;border-radius:10px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.55;margin:10px 0}
+.rules-card{max-width:760px}
+.rules-card h3{display:flex;gap:10px;align-items:center;color:#b91c1c}
+.rules-card ol{padding-left:20px;line-height:1.7}
+@media (max-width:820px){.user-chip{display:none}}
+
+</style>
+</head>
+<body>
+<!-- giriş ekranı -->
+<div class="login-screen" id="loginScreen">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <div class="logo" data-icon="wrench"></div>
+    <h1 class="js-shop">Samsun Bilgi İşlem Müdürlüğü Tamir Bakım Atölyesi</h1>
+    <p class="muted" id="loginInfo">Bağlanıyor…</p>
+    <div class="login-err" id="loginErr" hidden></div>
+    <label class="field"><span>E-posta</span><input name="email" type="email" autocomplete="username" required></label>
+    <label class="field"><span>Şifre</span><input name="password" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" id="loginBtn">Giriş yap</button>
+  </form>
+</div>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="logo" data-icon="wrench"></div>
+    <div class="brand-text"><b id="shopName" class="js-shop">Tamir Bakım Atölyesi</b><small>Servis Takip Paneli</small></div>
+  </div>
+  <nav id="nav">
+    <a href="#/" data-route="" data-icon="dashboard"><span class="lbl">Genel Bakış</span></a>
+    <a href="#/repairs" data-route="repairs" data-icon="clipboard"><span class="lbl">Servis Kayıtları</span><span class="badge" id="openBadge"></span></a>
+    <a href="#/devices" data-route="devices" data-icon="chip"><span class="lbl">Cihazlar</span></a>
+    <a href="#/customers" data-route="customers" data-icon="users"><span class="lbl">Birimler / Kişiler</span></a>
+  </nav>
+  <div class="side-foot">
+    <a href="#/settings" data-route="settings" data-icon="sliders"><span class="lbl">Ayarlar</span></a>
+    <div class="user-chip"><span id="userMail"></span><button id="logoutBtn" title="Çıkış yap"></button></div>
+    <div class="conn" id="conn"><span class="pulse"></span><span id="connText">Bağlanıyor…</span></div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="gsearch">
+      <span data-icon="search"></span>
+      <input id="gsearch" placeholder="Seri no, birim, marka veya kayıt no ara…" autocomplete="off">
+      <kbd>/</kbd>
+      <div id="gresults" class="gresults" hidden></div>
+    </div>
+    <button class="btn primary" data-new><span data-icon="plus"></span><span class="lbl">Yeni Servis Kaydı</span></button>
+  </header>
+  <main id="view"><div class="loading">Yükleniyor…</div></main>
+</div>
+
+<div id="toasts"></div>
+
+<datalist id="brands">
+  <option>HP</option><option>Canon</option><option>Epson</option><option>Brother</option><option>Samsung</option>
+  <option>Dell</option><option>Lenovo</option><option>Asus</option><option>Acer</option><option>MSI</option>
+  <option>Apple</option><option>LG</option><option>Philips</option><option>Xerox</option><option>Kyocera</option>
+  <option>Ricoh</option><option>Toshiba</option><option>Casper</option><option>Monster</option><option>AOC</option>
+  <option>BenQ</option><option>ViewSonic</option><option>Fujitsu</option><option>Lexmark</option><option>Plustek</option>
+  <option>Avision</option><option>Huawei</option><option>Panasonic</option><option>Sharp</option><option>Konica Minolta</option>
+</datalist>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+'use strict';
+/* =========================================================
+   Samsun Bilgi İşlem Müdürlüğü — Tamir Bakım Atölyesi
+   Servis Takip Paneli · Firebase Firestore sürümü
+   ========================================================= */
+
+// ---------- Firebase ----------
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyB3Pfgk5Z8x4c95BqfPcnNZHNYQ01pQpSU',
+  authDomain: 'oykum-6de70.firebaseapp.com',
+  projectId: 'oykum-6de70',
+  storageBucket: 'oykum-6de70.firebasestorage.app',
+  messagingSenderId: '908914397464',
+  appId: '1:908914397464:web:63bcd5f48fcce81cf2ce6d',
+};
+// Atölye için açılan yeni koleksiyonlar (tablolar)
+const COL = {
+  units: 'atolye_birimler',      // cihaz sahibi birim / kişiler
+  devices: 'atolye_cihazlar',    // seri numaralı cihazlar (belge kimliği = seri no)
+  repairs: 'atolye_servisler',   // servis / tamir kayıtları (+ işlem geçmişi)
+  settings: 'atolye_ayarlar',    // genel ayarlar + kayıt numarası sayacı
+};
+const RULES = `match /atolye_birimler/{id}  { allow read, write: if request.auth != null; }
+match /atolye_cihazlar/{id}   { allow read, write: if request.auth != null; }
+match /atolye_servisler/{id}  { allow read, write: if request.auth != null; }
+match /atolye_ayarlar/{id}    { allow read, write: if request.auth != null; }`;
+
+// ---------- sabitler ----------
+const STATUS = {
+  'Teslim Alındı': 'st-received',
+  'İnceleniyor': 'st-review',
+  'Parça Bekleniyor': 'st-parts',
+  'Tamir Ediliyor': 'st-repair',
+  'Hazır': 'st-ready',
+  'Teslim Edildi': 'st-done',
+  'İptal': 'st-cancel',
+};
+const STATUSES = Object.keys(STATUS);
+const FLOW = STATUSES.slice(0, 6);
+const CLOSED = ['Teslim Edildi', 'İptal'];
+const TYPES = ['Masaüstü Bilgisayar', 'Dizüstü Bilgisayar', 'All-in-One', 'Yazıcı', 'Tarayıcı', 'Monitör', 'Diğer'];
+const MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+const DEFAULT_SETTINGS = {
+  shop_name: 'Samsun Bilgi İşlem Müdürlüğü Tamir Bakım Atölyesi',
+  shop_phone: '',
+  shop_address: '',
+  receipt_note: 'Cihazınızı teslim alırken bu formu ibraz ediniz.',
+};
+
+// ---------- veri deposu (Firestore'dan canlı gelir) ----------
+const DB = {
+  units: new Map(), devices: new Map(), repairs: new Map(),
+  byDevice: new Map(), settings: { ...DEFAULT_SETTINGS },
+  ready: new Set(), unsub: [], error: null,
+};
+let db = null, auth = null, user = null;
+
+// ---------- ikonlar ----------
+const I = {
+  desktop: '<rect x="3" y="4" width="13" height="11" rx="1.5"/><path d="M7 19h5M9.5 15v4"/><rect x="18" y="4" width="3.5" height="15" rx="1"/>',
+  laptop: '<rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M2.5 19h19l-1.5-4h-16z"/>',
+  monitor: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/>',
+  aio: '<rect x="3" y="3" width="18" height="14" rx="1.5"/><path d="M3 13.5h18M9 21h6M12 17v4"/>',
+  printer: '<path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/><path d="M17.5 11.5h.01"/>',
+  scanner: '<rect x="3" y="11" width="18" height="8" rx="2"/><path d="M5 11 18 5"/><path d="M7 15h5"/>',
+  wrench: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',
+  dashboard: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+  clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/>',
+  chip: '<rect x="6" y="6" width="12" height="12" rx="1.5"/><path d="M9.5 9.5h5v5h-5zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  building: '<path d="M4 21V5l8-3v19M12 8l8 3v10M2 21h20M8 9v.01M8 13v.01M8 17v.01M16 14v.01M16 18v.01"/>',
+  sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+  trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+  download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+  back: '<path d="M15 6l-6 6 6 6"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  pin: '<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  box: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.01"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+};
+const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${I[n] || ''}</svg>`;
+const typeIcon = t => ({
+  'Masaüstü Bilgisayar': 'desktop', 'Dizüstü Bilgisayar': 'laptop', 'All-in-One': 'aio',
+  'Yazıcı': 'printer', 'Tarayıcı': 'scanner', 'Monitör': 'monitor',
+}[t] || 'wrench');
+
+// ---------- yardımcılar ----------
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const view = () => $('#view');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const trl = s => String(s ?? '').toLocaleLowerCase('tr-TR');
+const has = (term, ...vals) => { const t = trl(term); return vals.some(v => trl(v).includes(t)); };
+const clean = v => { if (typeof v === 'string') { v = v.trim(); return v || null; } return v ?? null; };
+const pad = n => String(n).padStart(2, '0');
+const nowStr = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const normDt = v => { v = clean(v); if (!v) return null; v = v.replace('T', ' '); return v.length === 16 ? v + ':00' : v; };
+const parseDt = s => s ? new Date(String(s).replace(' ', 'T')) : null;
+const fmtDate = (s, time = false) => {
+  const d = parseDt(s); if (!d || isNaN(d)) return '—';
+  return d.toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', year: 'numeric' }) +
+    (time ? ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '');
+};
+const daysSince = s => { const d = parseDt(s); return d ? Math.max(0, Math.floor((Date.now() - d) / 864e5)) : 0; };
+const toInputDt = s => s ? String(s).replace(' ', 'T').slice(0, 16) : '';
+const rno = r => '#' + String(r?.no ?? '?').padStart(5, '0');
+const chip = st => `<span class="chip ${STATUS[st] || ''}">${esc(st)}</span>`;
+const urgent = r => r.priority === 'Acil' ? '<span class="flag">ACİL</span>' : '';
+const devName = d => esc([d.brand, d.model].filter(Boolean).join(' ') || d.type || d.device_type || 'Cihaz');
+const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toLocaleUpperCase('tr-TR');
+const debounce = (fn, ms = 250) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const empty = (msg, ic = 'search') => `<div class="empty">${icon(ic)}<p>${esc(msg)}</p></div>`;
+const formObj = el => Object.fromEntries($$('[name]', el).map(i => [i.name, i.value]));
+const serialKey = s => encodeURIComponent(String(s).trim().toLocaleUpperCase('en-US')).replace(/\./g, '%2E');
+const field = (label, input, cls = '') => `<label class="field ${cls}"><span>${label}</span>${input}</label>`;
+const inp = (name, val = '', attrs = '') => `<input name="${name}" value="${esc(val)}" ${attrs}>`;
+const ta = (name, val = '', attrs = '') => `<textarea name="${name}" rows="3" ${attrs}>${esc(val)}</textarea>`;
+const sel = (name, opts, val) => `<select name="${name}">${opts.map(o => `<option ${o === val ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+function fillIcons(root = document) {
+  $$('[data-icon]', root).forEach(el => {
+    if (el.dataset.filled) return;
+    el.insertAdjacentHTML('afterbegin', icon(el.dataset.icon));
+    el.dataset.filled = 1;
+  });
+}
+
+// ---------- birleştirilmiş görünümler ----------
+const unitOf = id => (id && DB.units.get(id)) || null;
+const byRecv = (a, b) => (b.received_at || '').localeCompare(a.received_at || '') || (b.no || 0) - (a.no || 0);
+function reindex() {
+  DB.byDevice = new Map();
+  for (const r of DB.repairs.values()) {
+    if (!DB.byDevice.has(r.device_id)) DB.byDevice.set(r.device_id, []);
+    DB.byDevice.get(r.device_id).push(r);
+  }
+  for (const list of DB.byDevice.values()) list.sort(byRecv);
+}
+function repView(r) {
+  const d = DB.devices.get(r.device_id) || {}, u = unitOf(r.customer_id);
+  return { ...r, device_type: d.type, brand: d.brand, model: d.model, serial: d.serial,
+    customer_name: u?.name || null, customer_phone: u?.phone || null };
+}
+function devView(d) {
+  const reps = DB.byDevice.get(d.id) || [], u = unitOf(d.customer_id);
+  return { ...d, customer_name: u?.name || null, customer_phone: u?.phone || null,
+    repair_count: reps.length, last_repair: reps[0]?.received_at || null, last_status: reps[0]?.status || null };
+}
+function unitView(u) {
+  const reps = [...DB.repairs.values()].filter(r => r.customer_id === u.id).sort(byRecv);
+  return { ...u, device_count: [...DB.devices.values()].filter(d => d.customer_id === u.id).length,
+    repair_count: reps.length, last_visit: reps[0]?.received_at || null };
+}
+const allRepairs = () => [...DB.repairs.values()].sort(byRecv).map(repView);
+const repairMatches = (r, t) => has(t, r.serial, r.brand, r.model, r.device_type, r.customer_name, r.customer_phone,
+  r.complaint, r.operations, r.diagnosis, r.technician) || (/^#?\d+$/.test(t) && +t.replace('#', '') === r.no);
+
+// ---------- bildirim / modal ----------
+function toast(msg, kind = 'ok') {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = msg;
+  $('#toasts').append(el);
+  setTimeout(() => el.classList.add('out'), kind === 'err' ? 4500 : 2600);
+  setTimeout(() => el.remove(), kind === 'err' ? 4900 : 3000);
+}
+function fbError(e) {
+  const code = e?.code || '';
+  if (code.includes('permission-denied')) return 'Veritabanı izni yok. Ayarlar sayfasındaki Firestore kuralını ekleyin.';
+  if (code.includes('unavailable')) return 'İnternet bağlantısı yok. Bu işlem için bağlantı gerekiyor.';
+  return e?.message || 'Beklenmeyen hata';
+}
+function openModal({ title, body, footer = '', size = '', id = 'modal' }) {
+  closeModal(id);
+  const wrap = document.createElement('div');
+  wrap.className = 'modal-wrap' + (id !== 'modal' ? ' top' : '');
+  wrap.id = id;
+  wrap.innerHTML = `<div class="modal ${size}" role="dialog" aria-modal="true">
+      <header class="modal-head"><h2>${title}</h2><button class="icon-btn" data-x title="Kapat (Esc)">${icon('x')}</button></header>
+      <div class="modal-body">${body}</div>
+      ${footer ? `<footer class="modal-foot">${footer}</footer>` : ''}
+    </div>`;
+  wrap.addEventListener('mousedown', e => { if (e.target === wrap) closeModal(id); });
+  $$('[data-x],[data-cancel]', wrap).forEach(b => b.addEventListener('click', () => closeModal(id)));
+  document.body.append(wrap);
+  document.body.classList.add('noscroll');
+  setTimeout(() => $('input:not([type=hidden]):not([readonly]),textarea', wrap)?.focus(), 60);
+  return wrap;
+}
+function closeModal(id = 'modal') {
+  $('#' + id)?.remove();
+  if (!$('.modal-wrap')) document.body.classList.remove('noscroll');
+}
+function confirmBox(msg, okText = 'Sil') {
+  return new Promise(res => {
+    const m = openModal({
+      id: 'confirm', title: 'Emin misiniz?', body: `<p style="margin:0">${msg}</p>`,
+      footer: `<button class="btn ghost" data-no>Vazgeç</button><button class="btn danger" data-yes>${okText}</button>`,
+    });
+    $('[data-no]', m).onclick = () => { closeModal('confirm'); res(false); };
+    $('[data-yes]', m).onclick = () => { closeModal('confirm'); res(true); };
+    $('[data-x]', m).onclick = () => { closeModal('confirm'); res(false); };
+  });
+}
+async function copyText(t) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const a = document.createElement('textarea'); a.value = t; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast('Kopyalandı');
+}
+function download(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// =========================================================
+//  VERİTABANI İŞLEMLERİ (Firestore)
+// =========================================================
+const ref = (c, id) => id ? db.collection(COL[c]).doc(id) : db.collection(COL[c]).doc();
+const stamp = () => ({ updated_at: nowStr(), updated_by: user?.email || null });
+// yazma işlemleri çevrimdışıyken de anında yerelde görünür; hata olursa bildirilir
+const fire = p => { p.catch(e => toast(fbError(e), 'err')); };
+
+function newUnitFrom(c) {
+  const r = ref('units');
+  fire(r.set({ name: clean(c.name), phone: clean(c.phone), email: null, company: null, address: null, notes: null,
+    created_at: nowStr(), ...stamp() }));
+  return r.id;
+}
+// müşteri/birim seçiciden gelen değeri id'ye çevirir: undefined = belirtilmedi
+function resolveUnit(p) {
+  if (p.customer_id) return p.customer_id;
+  if (p.customer && clean(p.customer.name)) return newUnitFrom(p.customer);
+  if ('customer_id' in p || 'customer' in p) return null;
+  return undefined;
+}
+
+async function createRepair(p) {
+  const cid = resolveUnit(p);
+  const counterRef = ref('settings', 'sayac'), repRef = ref('repairs');
+  const t = nowStr();
+  await db.runTransaction(async tx => {
+    const c = await tx.get(counterRef);
+    let devRef, devSnap, devOwner = cid ?? null;
+    if (p.device_id) {
+      devRef = ref('devices', p.device_id);
+      devSnap = await tx.get(devRef);
+      if (!devSnap.exists) throw new Error('Cihaz bulunamadı');
+      const old = devSnap.data().customer_id || null;
+      if (cid === undefined) devOwner = old;
+      else if (cid && cid !== old) tx.update(devRef, { customer_id: cid, ...stamp() });
+    } else {
+      const serial = clean(p.device?.serial);
+      if (!serial) throw new Error('Seri numarası gerekli');
+      devRef = ref('devices', serialKey(serial));
+      devSnap = await tx.get(devRef);
+      if (devSnap.exists) throw new Error(`'${serial}' seri numaralı cihaz zaten kayıtlı`);
+      tx.set(devRef, { serial, type: p.device.type || 'Diğer', brand: clean(p.device.brand), model: clean(p.device.model),
+        notes: null, customer_id: devOwner, created_at: t, ...stamp() });
+    }
+    const no = (c.exists ? c.data().last || 0 : 0) + 1;
+    tx.set(counterRef, { last: no }, { merge: true });
+    tx.set(repRef, {
+      no, device_id: devRef.id, customer_id: devOwner,
+      status: 'Teslim Alındı', priority: p.priority || 'Normal',
+      complaint: clean(p.complaint), accessories: clean(p.accessories), diagnosis: null,
+      operations: null, parts: null, technician: clean(p.technician),
+      received_at: t, delivered_at: null, created_at: t, created_by: user?.email || null, ...stamp(),
+      log: [{ status: 'Teslim Alındı', note: 'Servis kaydı açıldı', at: t, by: user?.email || null }],
+    });
+  });
+  return repRef.id;
+}
+
+function updateRepair(id, v) {
+  const cur = DB.repairs.get(id);
+  const data = {
+    status: STATUSES.includes(v.status) ? v.status : cur.status,
+    priority: v.priority || 'Normal',
+    technician: clean(v.technician), complaint: clean(v.complaint), diagnosis: clean(v.diagnosis),
+    operations: clean(v.operations), parts: clean(v.parts), accessories: clean(v.accessories),
+    received_at: normDt(v.received_at) || cur.received_at, delivered_at: normDt(v.delivered_at), ...stamp(),
+  };
+  if (data.status === 'Teslim Edildi' && !data.delivered_at) data.delivered_at = nowStr();
+  if (data.status !== cur.status)
+    data.log = firebase.firestore.FieldValue.arrayUnion({ status: data.status, note: null, at: nowStr(), by: user?.email || null });
+  fire(ref('repairs', id).update(data));
+}
+
+function addRepairNote(id, note) {
+  const entry = { status: null, note, at: nowStr(), by: user?.email || null };
+  fire(ref('repairs', id).update({ log: firebase.firestore.FieldValue.arrayUnion(entry), ...stamp() }));
+  return entry;
+}
+
+async function saveDevice(d, v) {
+  const serial = clean(v.serial);
+  if (!serial) throw new Error('Seri numarası gerekli');
+  const cid = resolveUnit(v);
+  const data = { serial, type: v.type || 'Diğer', brand: clean(v.brand), model: clean(v.model), notes: clean(v.notes), ...stamp() };
+  if (cid !== undefined) data.customer_id = cid;
+  const newId = serialKey(serial);
+  if (d && d.id === newId) { fire(ref('devices', d.id).update(data)); return d.id; }
+  // yeni cihaz veya seri numarası değişti → benzersizlik kontrolü
+  await db.runTransaction(async tx => {
+    const snap = await tx.get(ref('devices', newId));
+    if (snap.exists) throw new Error(`'${serial}' seri numarası başka bir cihazda kayıtlı`);
+    if (!d) { tx.set(ref('devices', newId), { customer_id: null, ...data, created_at: nowStr() }); return; }
+    const { id: _old, ...old } = DB.devices.get(d.id) || {};
+    tx.set(ref('devices', newId), { ...old, ...data });
+    tx.delete(ref('devices', d.id));
+    for (const r of DB.byDevice.get(d.id) || []) tx.update(ref('repairs', r.id), { device_id: newId });
+  });
+  return newId;
+}
+
+async function deleteDevice(id) {
+  const b = db.batch();
+  (DB.byDevice.get(id) || []).forEach(r => b.delete(ref('repairs', r.id)));
+  b.delete(ref('devices', id));
+  await b.commit();
+}
+function saveUnit(u, v) {
+  const data = { name: clean(v.name), phone: clean(v.phone), email: clean(v.email), company: clean(v.company),
+    address: clean(v.address), notes: clean(v.notes), ...stamp() };
+  if (!data.name) throw new Error('Ad gerekli');
+  if (u) { fire(ref('units', u.id).update(data)); return u.id; }
+  const r = ref('units'); fire(r.set({ ...data, created_at: nowStr() })); return r.id;
+}
+async function deleteUnit(id) {
+  const b = db.batch();
+  for (const d of DB.devices.values()) if (d.customer_id === id) b.update(ref('devices', d.id), { customer_id: null });
+  for (const r of DB.repairs.values()) if (r.customer_id === id) b.update(ref('repairs', r.id), { customer_id: null });
+  b.delete(ref('units', id));
+  await b.commit();
+}
+
+// ---------- canlı dinleme ----------
+let refreshCurrent = null;
+const scheduleRefresh = debounce(() => {
+  if (!DB.ready.has('units') || !DB.ready.has('devices') || !DB.ready.has('repairs')) return;
+  refreshBadge();
+  if (!view().dataset.booted) { view().dataset.booted = 1; render(); return; }
+  if (refreshCurrent) refreshCurrent();
+}, 120);
+
+function setConn(kind, text) {
+  $('#conn').className = 'conn ' + kind;
+  $('#connText').textContent = text;
+}
+function subscribe() {
+  stopAll();
+  let pending = false, cache = false;
+  const meta = s => {
+    pending = s.metadata.hasPendingWrites; cache = s.metadata.fromCache;
+    if (cache) setConn('sync', 'Çevrimdışı — kayıtlar sonra eşitlenecek');
+    else if (pending) setConn('sync', 'Kaydediliyor…');
+    else setConn('', 'Veritabanı bağlı');
+  };
+  const listen = (key, map) => db.collection(COL[key]).onSnapshot({ includeMetadataChanges: true }, snap => {
+    snap.docChanges().forEach(ch => {
+      if (ch.type === 'removed') map.delete(ch.doc.id);
+      else map.set(ch.doc.id, { ...ch.doc.data(), id: ch.doc.id });
+    });
+    if (key === 'repairs' || key === 'devices') reindex();
+    DB.ready.add(key); DB.error = null; meta(snap); scheduleRefresh();
+  }, onDbError);
+  DB.unsub.push(listen('units', DB.units), listen('devices', DB.devices), listen('repairs', DB.repairs));
+  DB.unsub.push(ref('settings', 'genel').onSnapshot(s => {
+    DB.settings = { ...DEFAULT_SETTINGS, ...(s.data() || {}) }; applySettings();
+  }, () => { }));
+}
+function stopAll() {
+  DB.unsub.forEach(u => u()); DB.unsub = [];
+  DB.units.clear(); DB.devices.clear(); DB.repairs.clear(); DB.byDevice.clear(); DB.ready.clear();
+  delete view().dataset.booted;
+}
+function onDbError(err) {
+  console.error(err);
+  DB.error = err;
+  setConn('off', 'Veritabanı hatası');
+  if (String(err.code).includes('permission-denied')) showRulesHelp();
+  else view().innerHTML = `<div class="card">${empty(fbError(err), 'alert')}</div>`;
+}
+function showRulesHelp() {
+  view().dataset.booted = 1; refreshCurrent = null;
+  view().innerHTML = `
+    <div class="card rules-card">
+      <h3>${icon('alert')} Veritabanı erişim izni gerekiyor</h3>
+      <p>Giriş başarılı, ancak Firestore kuralları yeni atölye tablolarına (koleksiyonlarına) henüz izin vermiyor. Bir kez yapılması yeterli:</p>
+      <ol>
+        <li><a class="link" href="https://console.firebase.google.com/project/${FIREBASE_CONFIG.projectId}/firestore/rules" target="_blank" rel="noopener">Firebase konsolunda Firestore → Kurallar</a> sayfasını açın.</li>
+        <li>Mevcut kuralları <b>silmeden</b>, <code>match /databases/{database}/documents {</code> satırının içine şunları ekleyin:</li>
+      </ol>
+      <pre class="code">${esc(RULES)}</pre>
+      <div class="actions"><button class="btn outline" data-copy-rules>${icon('copy')} Kuralı kopyala</button>
+      <button class="btn primary" onclick="location.reload()">Ekledim, yenile</button></div>
+    </div>`;
+  $('[data-copy-rules]').onclick = () => copyText(RULES);
+}
+
+// =========================================================
+//  ORTAK PARÇALAR
+// =========================================================
+function devCell(d) {
+  const t = d.type || d.device_type;
+  return `<div class="dev-cell"><span class="ic">${icon(typeIcon(t))}</span><div><b>${devName(d)}</b><small>${esc(t)}</small></div></div>`;
+}
+function repairsTable(list) {
+  if (!list.length) return empty('Kayıt bulunamadı', 'clipboard');
+  return `<div class="tbl-wrap"><table class="tbl">
+    <thead><tr><th>No</th><th>Cihaz</th><th>Seri No</th><th>Birim / Kişi</th><th>Arıza</th><th>Geliş</th><th>Durum</th><th>Teknisyen</th></tr></thead>
+    <tbody>${list.map(r => `
+      <tr data-repair="${r.id}">
+        <td class="mono muted nowrap">${rno(r)}</td>
+        <td>${devCell(r)}</td>
+        <td class="mono nowrap">${esc(r.serial)}</td>
+        <td>${esc(r.customer_name || '—')}</td>
+        <td class="clip" title="${esc(r.complaint)}">${esc(r.complaint || '')}</td>
+        <td class="nowrap">${fmtDate(r.received_at)}${!CLOSED.includes(r.status) ? `<small class="sub">${daysSince(r.received_at)} gündür</small>` : ''}</td>
+        <td class="nowrap">${chip(r.status)}${urgent(r)}</td>
+        <td class="nowrap">${esc(r.technician || '—')}</td>
+      </tr>`).join('')}</tbody></table></div>`;
+}
+const kv = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
+function tlItem(r) {
+  const d = parseDt(r.received_at);
+  return `<li class="tl-item" data-repair="${r.id}">
+    <div class="tl-date"><b>${d ? d.getDate() : ''}</b><small>${d ? MONTHS[d.getMonth()] + ' ' + d.getFullYear() : ''}</small></div>
+    <div class="tl-card">
+      <div class="tl-head"><span class="mono muted">${rno(r)}</span>${chip(r.status)}${urgent(r)}</div>
+      <dl class="kv">${kv('Arıza', r.complaint)}${kv('Tespit', r.diagnosis)}${kv('Yapılan işlem', r.operations)}${kv('Parçalar', r.parts)}</dl>
+      <div class="tl-foot">
+        ${r.technician ? `<span>${icon('user')} ${esc(r.technician)}</span>` : ''}
+        ${r.customer_name ? `<span>${icon('building')} ${esc(r.customer_name)}</span>` : ''}
+        ${r.delivered_at ? `<span>${icon('check')} Teslim: ${fmtDate(r.delivered_at)}</span>` : ''}
+      </div>
+    </div></li>`;
+}
+
+const customerFields = () => `
+  <div class="grid-2">
+    <label class="field ac-field"><span>Birim veya kişi adı</span>
+      <input name="customer_name" autocomplete="off" placeholder="Yazmaya başlayın…">
+      <div class="ac-list" hidden></div>
+    </label>
+    ${field('Telefon / Dahili', '<input name="customer_phone" placeholder="Örn: Dahili 1204">')}
+  </div>
+  <input type="hidden" name="customer_id">
+  <p class="hint" data-cust-hint></p>`;
+
+function customerPicker(root, initial) {
+  const nameI = $('[name=customer_name]', root), phoneI = $('[name=customer_phone]', root),
+    idI = $('[name=customer_id]', root), box = $('.ac-list', root), hint = $('[data-cust-hint]', root);
+  let list = [];
+  const setHint = () => {
+    if (idI.value) { hint.className = 'hint ok'; hint.textContent = '✓ Kayıtlı birim/kişi seçildi'; }
+    else if (nameI.value.trim()) { hint.className = 'hint'; hint.textContent = 'Listeden seçilmezse yeni birim/kişi olarak kaydedilecek.'; }
+    else { hint.className = 'hint'; hint.textContent = 'Kayıtlı birim veya kişiyi listeden seçin; listede yoksa yeni kayıt oluşturulur.'; }
+  };
+  const pick = c => {
+    idI.value = c ? c.id : '';
+    if (c) { nameI.value = c.name || ''; phoneI.value = c.phone || ''; }
+    setHint();
+  };
+  nameI.addEventListener('input', () => {
+    idI.value = ''; setHint();
+    const t = nameI.value.trim();
+    list = t ? [...DB.units.values()].filter(u => has(t, u.name, u.company, u.phone)).slice(0, 8) : [];
+    box.innerHTML = list.map(c => `<button type="button" data-id="${c.id}"><b>${esc(c.name)}</b><small>${esc(c.phone || '')}${c.company ? ' · ' + esc(c.company) : ''}</small></button>`).join('');
+    box.hidden = !list.length;
+  });
+  nameI.addEventListener('blur', () => setTimeout(() => box.hidden = true, 150));
+  box.addEventListener('mousedown', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    e.preventDefault(); pick(list.find(c => c.id === b.dataset.id)); box.hidden = true;
+  });
+  root._pickCustomer = pick;
+  pick(initial || null);
+}
+const custPayload = v => v.customer_id ? { customer_id: v.customer_id }
+  : (v.customer_name.trim() ? { customer: { name: v.customer_name, phone: v.customer_phone } } : { customer_id: null });
+
+// =========================================================
+//  SAYFALAR
+// =========================================================
+function computeStats() {
+  const reps = [...DB.repairs.values()];
+  const now = new Date(), monthStart = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-01`;
+  const by_status = Object.fromEntries(STATUSES.map(s => [s, 0]));
+  reps.forEach(r => by_status[r.status] = (by_status[r.status] || 0) + 1);
+  const keys = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); keys.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}`); }
+  const months = keys.map(k => ({ month: k, count: reps.filter(r => (r.received_at || '').startsWith(k)).length,
+    delivered: reps.filter(r => r.status === 'Teslim Edildi' && (r.delivered_at || '').startsWith(k)).length }));
+  const since = new Date(Date.now() - 90 * 864e5);
+  const durs = reps.filter(r => r.status === 'Teslim Edildi' && r.delivered_at && parseDt(r.delivered_at) >= since)
+    .map(r => (parseDt(r.delivered_at) - parseDt(r.received_at)) / 864e5).filter(x => x >= 0);
+  const types = {};
+  reps.forEach(r => { const t = DB.devices.get(r.device_id)?.type || 'Diğer'; types[t] = (types[t] || 0) + 1; });
+  const open = reps.filter(r => !CLOSED.includes(r.status));
+  return {
+    open: open.length, urgent: open.filter(r => r.priority === 'Acil').length, ready: by_status['Hazır'],
+    month_received: reps.filter(r => (r.received_at || '') >= monthStart).length,
+    month_delivered: reps.filter(r => r.status === 'Teslim Edildi' && (r.delivered_at || '') >= monthStart).length,
+    avg_days: durs.length ? durs.reduce((a, b) => a + b, 0) / durs.length : null, avg_n: durs.length,
+    by_status, months, total: reps.length,
+    by_type: Object.entries(types).sort((a, b) => b[1] - a[1]).map(([type, n]) => ({ type, n })),
+    recent: [...reps].sort((a, b) => (b.no || 0) - (a.no || 0)).slice(0, 8).map(repView),
+  };
+}
+
+function dashboard() {
+  const s = computeStats();
+  const openSt = STATUSES.slice(0, 5);
+  const maxSt = Math.max(1, ...openSt.map(x => s.by_status[x] || 0));
+  const maxM = Math.max(1, ...s.months.map(m => m.count));
+  const today = new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const stat = (k, v, sub, ic, cls, attr) => `<div class="stat ${cls}" ${attr}><div class="k"><span class="ic">${icon(ic)}</span>${k}</div><div class="v">${v}</div><div class="s">${sub}</div></div>`;
+  view().innerHTML = `
+    <div class="page-head">
+      <div><h1>Genel Bakış</h1><p class="muted">${today}</p></div>
+      <button class="btn primary" data-new>${icon('plus')} Yeni Servis Kaydı</button>
+    </div>
+    <div class="stats">
+      ${stat('Atölyedeki cihazlar', s.open, s.urgent ? `<b style="color:#dc2626">${s.urgent} acil</b> kayıt var` : 'Açık servis kaydı', 'wrench', 'st-review', 'data-goto-status="open"')}
+      ${stat('Teslime hazır', s.ready, 'Sahibinin alması bekleniyor', 'check', 'st-ready', 'data-goto-status="Hazır"')}
+      ${stat('Bu ay teslim edilen', s.month_delivered, `Bu ay ${s.month_received} yeni kayıt açıldı`, 'box', 'st-done', '')}
+      ${stat('Ortalama tamir süresi', s.avg_days == null ? '—' : s.avg_days.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' gün', s.avg_n ? `Son 90 günde teslim edilen ${s.avg_n} cihaz` : 'Henüz teslim edilen yok', 'clock', 'st-parts', '')}
+    </div>
+    <div class="dash-grid">
+      <section class="card">
+        <h3>Atölye durumu</h3>
+        ${openSt.map(x => `<div class="sbar ${STATUS[x]}" data-goto-status="${x}"><span>${x}</span><div class="tb"><div class="fill" style="width:${(s.by_status[x] || 0) / maxSt * 100}%"></div></div><b>${s.by_status[x] || 0}</b></div>`).join('')}
+        ${s.by_type.length ? `<div class="type-row">${s.by_type.map(t => `<span class="type-pill">${icon(typeIcon(t.type))}${esc(t.type)} <b>${t.n}</b></span>`).join('')}</div>` : ''}
+      </section>
+      <section class="card">
+        <h3>Son 6 ay — gelen cihaz sayısı</h3>
+        <div class="months">${s.months.map((m, i) => `
+          <div class="month ${i === s.months.length - 1 ? 'cur' : ''}" title="${m.count} gelen · ${m.delivered} teslim">
+            <div class="area"><span class="n">${m.count}</span><div class="bar" style="height:${m.count / maxM * 78}%"></div></div>
+            <small>${MONTHS[+m.month.slice(5) - 1]}</small>
+            <span class="rev">${m.delivered} teslim</span>
+          </div>`).join('')}</div>
+      </section>
+    </div>
+    <section class="card flush">
+      <div class="card-head"><h3>Son servis kayıtları</h3><a class="link" href="#/repairs">Tümünü gör →</a></div>
+      ${s.total ? repairsTable(s.recent) : `<div class="empty">${icon('clipboard')}<p>Henüz servis kaydı yok.</p><p style="margin-top:14px"><button class="btn primary" data-new>${icon('plus')} İlk kaydı oluştur</button></p></div>`}
+    </section>`;
+}
+
+const RS = { status: 'open', q: '' };
+function repairsPage() {
+  const opts = [['open', 'Açık'], ['all', 'Tümü'], ...STATUSES.map(s => [s, s])];
+  view().innerHTML = `
+    <div class="page-head">
+      <div><h1>Servis Kayıtları</h1><p class="muted">Atölyeye gelen tüm tamir ve bakım işlemleri</p></div>
+      <div class="actions"><button class="btn outline" id="csvBtn">${icon('download')} Excel'e aktar</button>
+      <button class="btn primary" data-new>${icon('plus')} Yeni Servis</button></div>
+    </div>
+    <div class="toolbar">
+      <div class="search-inline">${icon('search')}<input id="rq" placeholder="Seri no, birim, marka, arıza, kayıt no…" value="${esc(RS.q)}"></div>
+      <div class="seg" id="rs">${opts.map(([k, l]) => `<button data-s="${esc(k)}" class="${RS.status === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    </div>
+    <p class="count-note" id="rcount"></p>
+    <div class="card flush" id="rlist"></div>`;
+  const load = () => {
+    let list = allRepairs();
+    if (RS.status === 'open') list = list.filter(r => !CLOSED.includes(r.status));
+    else if (RS.status !== 'all') list = list.filter(r => r.status === RS.status);
+    if (RS.q.trim()) list = list.filter(r => repairMatches(r, RS.q.trim()));
+    $('#rlist').innerHTML = repairsTable(list);
+    $('#rcount').textContent = `${list.length} kayıt`;
+  };
+  $('#rq').addEventListener('input', debounce(e => { RS.q = e.target.value; load(); }, 150));
+  $('#rs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    RS.status = b.dataset.s; $$('#rs button').forEach(x => x.classList.toggle('on', x === b)); load();
+  });
+  $('#csvBtn').onclick = exportCsv;
+  load();
+  return load;
+}
+
+const DS = { q: '', type: '' };
+function devicesPage() {
+  view().innerHTML = `
+    <div class="page-head">
+      <div><h1>Cihazlar</h1><p class="muted">Seri numarasıyla kayıtlı tüm cihazlar ve geçmişleri</p></div>
+      <button class="btn primary" id="addDev">${icon('plus')} Cihaz Ekle</button>
+    </div>
+    <div class="toolbar">
+      <div class="search-inline">${icon('search')}<input id="dq" placeholder="Seri no, marka, model, birim…" value="${esc(DS.q)}"></div>
+      <div class="seg" id="dt">${[['', 'Tümü'], ...TYPES.map(t => [t, t])].map(([k, l]) => `<button data-t="${esc(k)}" class="${DS.type === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+    </div>
+    <p class="count-note" id="dcount"></p>
+    <div class="card flush" id="dlist"></div>`;
+  const load = () => {
+    let list = [...DB.devices.values()].map(devView);
+    if (DS.type) list = list.filter(d => d.type === DS.type);
+    if (DS.q.trim()) list = list.filter(d => has(DS.q.trim(), d.serial, d.brand, d.model, d.customer_name));
+    list.sort((a, b) => (b.last_repair || b.created_at || '').localeCompare(a.last_repair || a.created_at || ''));
+    $('#dcount').textContent = `${list.length} cihaz`;
+    $('#dlist').innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Cihaz</th><th>Seri No</th><th>Birim / Kişi</th><th class="r">Servis sayısı</th><th>Son servis</th><th>Son durum</th></tr></thead>
+      <tbody>${list.map(d => `<tr data-href="#/device/${encodeURIComponent(d.id)}">
+        <td>${devCell(d)}</td><td class="mono nowrap">${esc(d.serial)}</td><td>${esc(d.customer_name || '—')}</td>
+        <td class="r"><b>${d.repair_count}</b></td><td class="nowrap">${d.last_repair ? fmtDate(d.last_repair) : '—'}</td>
+        <td>${d.last_status ? chip(d.last_status) : '<span class="muted">—</span>'}</td></tr>`).join('')}</tbody></table></div>`
+      : empty('Cihaz bulunamadı', 'chip');
+  };
+  $('#dq').addEventListener('input', debounce(e => { DS.q = e.target.value; load(); }, 150));
+  $('#dt').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    DS.type = b.dataset.t; $$('#dt button').forEach(x => x.classList.toggle('on', x === b)); load();
+  });
+  $('#addDev').onclick = () => deviceForm();
+  load();
+  return load;
+}
+
+function devicePage(id) {
+  const raw = DB.devices.get(id);
+  if (!raw) { view().innerHTML = `<a class="back" href="#/devices">${icon('back')} Cihazlar</a><div class="card">${empty('Cihaz bulunamadı (silinmiş olabilir)', 'alert')}</div>`; return; }
+  const d = devView(raw), reps = (DB.byDevice.get(id) || []).map(repView);
+  const first = reps.length ? reps[reps.length - 1].received_at : null;
+  view().innerHTML = `
+    <a class="back" href="#/devices">${icon('back')} Cihazlar</a>
+    <section class="card">
+      <div class="hero">
+        <div class="hero-ic">${icon(typeIcon(d.type))}</div>
+        <div class="hero-main">
+          <div class="kicker">${esc(d.type)}</div>
+          <h1>${devName(d)}</h1>
+          <div class="meta-row">
+            <span class="serial-pill" title="Kopyalamak için tıklayın" data-copy="${esc(d.serial)}">${esc(d.serial)}</span>
+            ${d.customer_id && d.customer_name ? `<a class="link" href="#/customer/${d.customer_id}">${icon('building')} ${esc(d.customer_name)}</a>` : '<span class="muted">Sahibi belirtilmemiş</span>'}
+            <span>${icon('clock')} Kayıt: ${fmtDate(d.created_at)}</span>
+          </div>
+          ${d.notes ? `<p class="note">${esc(d.notes)}</p>` : ''}
+        </div>
+        <div class="actions">
+          <button class="btn outline" id="edD">${icon('edit')} Düzenle</button>
+          <button class="btn primary" id="nrD">${icon('plus')} Yeni Servis</button>
+        </div>
+      </div>
+      <div class="mini-stats">
+        <div><small>Servis sayısı</small><b>${reps.length}</b></div>
+        <div><small>İlk geliş</small><b>${first ? fmtDate(first) : '—'}</b></div>
+        <div><small>Son geliş</small><b>${reps[0] ? fmtDate(reps[0].received_at) : '—'}</b></div>
+        <div><small>Son durum</small><b>${reps[0] ? chip(reps[0].status) : '—'}</b></div>
+      </div>
+    </section>
+    <h2 class="sec-h">Servis geçmişi</h2>
+    ${reps.length ? `<ol class="timeline">${reps.map(tlItem).join('')}</ol>` : `<div class="card">${empty('Bu cihaz için henüz servis kaydı yok', 'wrench')}</div>`}
+    <div class="danger-zone"><button class="btn ghost danger-text" id="delD">${icon('trash')} Cihazı sil</button></div>`;
+  $('#edD').onclick = () => deviceForm(d);
+  $('#nrD').onclick = () => newRepair({ serial: d.serial });
+  $('#delD').onclick = async () => {
+    if (!await confirmBox(`<b class="mono">${esc(d.serial)}</b> seri numaralı cihaz ve <b>${reps.length}</b> servis kaydı kalıcı olarak silinecek.`)) return;
+    try { await deleteDevice(id); toast('Cihaz silindi'); location.hash = '#/devices'; } catch (e) { toast(fbError(e), 'err'); }
+  };
+}
+
+const CS = { q: '' };
+function customersPage() {
+  view().innerHTML = `
+    <div class="page-head">
+      <div><h1>Birimler / Kişiler</h1><p class="muted">Cihaz sahibi müdürlükler, birimler ve personel</p></div>
+      <button class="btn primary" id="addCus">${icon('plus')} Yeni Ekle</button>
+    </div>
+    <div class="toolbar"><div class="search-inline">${icon('search')}<input id="cq" placeholder="Ad, birim, telefon…" value="${esc(CS.q)}"></div></div>
+    <p class="count-note" id="ccount"></p>
+    <div class="card flush" id="clist"></div>`;
+  const load = () => {
+    let list = [...DB.units.values()];
+    if (CS.q.trim()) list = list.filter(c => has(CS.q.trim(), c.name, c.company, c.phone, c.email));
+    list = list.map(unitView).sort((a, b) => String(a.name).localeCompare(String(b.name), 'tr'));
+    $('#ccount').textContent = `${list.length} kayıt`;
+    $('#clist').innerHTML = list.length ? `<div class="tbl-wrap"><table class="tbl">
+      <thead><tr><th>Ad</th><th>Bağlı birim</th><th>Telefon</th><th class="r">Cihaz</th><th class="r">Servis</th><th>Son geliş</th></tr></thead>
+      <tbody>${list.map(c => `<tr data-href="#/customer/${c.id}">
+        <td><div class="dev-cell"><span class="avatar">${esc(initials(c.name))}</span><b>${esc(c.name)}</b></div></td>
+        <td>${esc(c.company || '—')}</td><td class="nowrap">${esc(c.phone || '—')}</td>
+        <td class="r">${c.device_count}</td><td class="r"><b>${c.repair_count}</b></td>
+        <td class="nowrap">${c.last_visit ? fmtDate(c.last_visit) : '—'}</td></tr>`).join('')}</tbody></table></div>`
+      : empty('Kayıt bulunamadı', 'users');
+  };
+  $('#cq').addEventListener('input', debounce(e => { CS.q = e.target.value; load(); }, 150));
+  $('#addCus').onclick = () => customerForm();
+  load();
+  return load;
+}
+
+function customerPage(id) {
+  const raw = DB.units.get(id);
+  if (!raw) { view().innerHTML = `<a class="back" href="#/customers">${icon('back')} Birimler / Kişiler</a><div class="card">${empty('Kayıt bulunamadı (silinmiş olabilir)', 'alert')}</div>`; return; }
+  const c = raw;
+  const devices = [...DB.devices.values()].filter(d => d.customer_id === id).map(devView);
+  const repairs = [...DB.repairs.values()].filter(r => r.customer_id === id).sort(byRecv).map(repView);
+  const openN = repairs.filter(r => !CLOSED.includes(r.status)).length;
+  view().innerHTML = `
+    <a class="back" href="#/customers">${icon('back')} Birimler / Kişiler</a>
+    <section class="card">
+      <div class="hero">
+        <div class="hero-ic">${esc(initials(c.name))}</div>
+        <div class="hero-main">
+          <div class="kicker">${esc(c.company || 'Birim / Kişi')}</div>
+          <h1>${esc(c.name)}</h1>
+          <div class="meta-row">
+            ${c.phone ? `<a href="tel:${esc(c.phone)}">${icon('phone')} ${esc(c.phone)}</a>` : ''}
+            ${c.email ? `<a href="mailto:${esc(c.email)}">${icon('mail')} ${esc(c.email)}</a>` : ''}
+            ${c.address ? `<span>${icon('pin')} ${esc(c.address)}</span>` : ''}
+          </div>
+          ${c.notes ? `<p class="note">${esc(c.notes)}</p>` : ''}
+        </div>
+        <div class="actions">
+          <button class="btn outline" id="edC">${icon('edit')} Düzenle</button>
+          <button class="btn primary" id="nrC">${icon('plus')} Yeni Servis</button>
+        </div>
+      </div>
+      <div class="mini-stats">
+        <div><small>Cihaz</small><b>${devices.length}</b></div>
+        <div><small>Servis kaydı</small><b>${repairs.length}</b></div>
+        <div><small>Atölyede bekleyen</small><b>${openN}</b></div>
+        <div><small>Son geliş</small><b>${repairs[0] ? fmtDate(repairs[0].received_at) : '—'}</b></div>
+      </div>
+    </section>
+    <h2 class="sec-h">Cihazları</h2>
+    ${devices.length ? `<div class="dev-grid">${devices.map(d => `
+      <div class="dev-card" data-href="#/device/${encodeURIComponent(d.id)}"><span class="ic">${icon(typeIcon(d.type))}</span>
+        <div><b>${devName(d)}</b><small class="mono">${esc(d.serial)}</small><small>${d.repair_count} servis${d.last_status ? ' · ' + esc(d.last_status) : ''}</small></div></div>`).join('')}</div>`
+      : `<div class="card">${empty('Kayıtlı cihaz yok', 'chip')}</div>`}
+    <h2 class="sec-h">Servis kayıtları</h2>
+    <section class="card flush">${repairsTable(repairs)}</section>
+    <div class="danger-zone"><button class="btn ghost danger-text" id="delC">${icon('trash')} Kaydı sil</button></div>`;
+  $('#edC').onclick = () => customerForm(c);
+  $('#nrC').onclick = () => newRepair({ customer: c });
+  $('#delC').onclick = async () => {
+    if (!await confirmBox(`<b>${esc(c.name)}</b> silinecek. Cihazları ve servis geçmişi silinmez, yalnızca sahip bilgisi boşalır.`)) return;
+    try { await deleteUnit(id); toast('Silindi'); location.hash = '#/customers'; } catch (e) { toast(fbError(e), 'err'); }
+  };
+}
+
+function settingsPage() {
+  const s = DB.settings;
+  view().innerHTML = `
+    <div class="page-head"><div><h1>Ayarlar</h1><p class="muted">Atölye bilgileri, hesap ve yedekleme</p></div></div>
+    <div class="grid-2 settings">
+      <section class="card"><h3>Atölye bilgileri</h3><p class="muted small">Panelde ve yazdırılan servis formunda görünür. Tüm kullanıcılar için ortaktır.</p>
+        <form id="sf">
+          ${field('Atölye adı', inp('shop_name', s.shop_name))}
+          ${field('Telefon / Dahili', inp('shop_phone', s.shop_phone))}
+          ${field('Adres', ta('shop_address', s.shop_address, 'rows="2"'))}
+          ${field('Servis formu alt notu', ta('receipt_note', s.receipt_note, 'rows="3"'))}
+          <button class="btn primary">${icon('check')} Kaydet</button>
+        </form>
+      </section>
+      <div class="stack">
+        <section class="card"><h3>Hesap ve erişim</h3>
+          <p class="muted small">Giriş yapan: <b>${esc(user?.email || '')}</b></p>
+          <p class="muted small">Panel adresi — diğer bilgisayarlarda bu adresi açıp aynı hesapla giriş yapın:</p>
+          <div class="url-box"><span>${esc(location.origin + location.pathname)}</span><button class="btn sm outline" data-copy="${esc(location.origin + location.pathname)}">${icon('copy')} Kopyala</button></div>
+          <button class="btn ghost danger-text" id="logout2">${icon('logout')} Çıkış yap</button>
+        </section>
+        <section class="card"><h3>Veritabanı</h3>
+          <p class="muted small">Firebase projesi <span class="mono">${esc(FIREBASE_CONFIG.projectId)}</span> · koleksiyonlar:
+            <span class="mono">${Object.values(COL).join(', ')}</span></p>
+          <p class="muted small">${DB.devices.size} cihaz · ${DB.repairs.size} servis kaydı · ${DB.units.size} birim/kişi</p>
+          <div class="actions">
+            <button class="btn outline" id="jsonBtn">${icon('download')} Tam yedek indir (JSON)</button>
+            <button class="btn outline" id="csvBtn2">${icon('download')} Servis kayıtları (Excel/CSV)</button>
+          </div>
+        </section>
+      </div>
+    </div>`;
+  $('#sf').onsubmit = e => {
+    e.preventDefault();
+    fire(ref('settings', 'genel').set({ ...formObj(e.target), ...stamp() }, { merge: true }));
+    toast('Ayarlar kaydedildi');
+  };
+  $('#logout2').onclick = () => auth.signOut();
+  $('#jsonBtn').onclick = exportJson;
+  $('#csvBtn2').onclick = exportCsv;
+}
+
+// =========================================================
+//  FORMLAR
+// =========================================================
+function newRepair({ serial = '', customer = null } = {}) {
+  const m = openModal({
+    title: 'Yeni Servis Kaydı', size: 'lg',
+    body: `<form id="nr" autocomplete="off">
+      <div class="section-title"><span class="num">1</span> Cihaz</div>
+      ${field('Seri numarası', `<input name="serial" class="mono big" placeholder="Seri numarasını okutun veya yazın" value="${esc(serial)}" required>`)}
+      <div id="nr-dev"></div>
+      <div class="section-title sep"><span class="num">2</span> Cihazı getiren birim / kişi</div>
+      ${customerFields()}
+      <div class="section-title sep"><span class="num">3</span> Arıza bilgisi</div>
+      ${field('Arıza / şikayet', ta('complaint', '', 'required placeholder="Örn: Açılmıyor, kağıt sıkıştırıyor, ekran gelmiyor…"'))}
+      <div class="grid-3">
+        ${field('Yanında gelenler', inp('accessories', '', 'placeholder="Adaptör, kablo, çanta…"'))}
+        ${field('Öncelik', sel('priority', ['Normal', 'Acil'], 'Normal'))}
+        ${field('Teknisyen', inp('technician', '', 'placeholder="İşi alan personel"'))}
+      </div>
+    </form>`,
+    footer: `<button class="btn ghost" data-cancel>Vazgeç</button><button class="btn primary" type="submit" form="nr">${icon('check')} Kaydı Oluştur</button>`,
+  });
+  const f = $('#nr', m), devBox = $('#nr-dev', m);
+  customerPicker(f, customer);
+  let found = null, mode = '';
+
+  const renderNew = () => {
+    if (mode === 'new') return;
+    mode = 'new';
+    devBox.innerHTML = `<div class="notice info">${icon('plus')} Bu seri numarası kayıtlı değil — yeni cihaz olarak eklenecek.</div>
+      <div class="grid-3">
+        ${field('Cihaz türü', sel('type', TYPES, 'Masaüstü Bilgisayar'))}
+        ${field('Marka', inp('brand', '', 'placeholder="HP, Canon, Dell…" list="brands"'))}
+        ${field('Model', inp('model', '', 'placeholder="Model adı"'))}
+      </div>`;
+  };
+  const renderFound = d => {
+    mode = 'found:' + d.id;
+    devBox.innerHTML = `<div class="found-card">${icon(typeIcon(d.type), 'big')}
+      <div><b>${devName(d)}</b><small>${esc(d.type)} · ${d.repair_count ? `Daha önce <b>${d.repair_count}</b> kez servise geldi (son: ${fmtDate(d.last_repair)})` : 'Kayıtlı, servis geçmişi yok'}</small></div>
+      <a href="#/device/${encodeURIComponent(d.id)}" class="link" data-closelink>Geçmişi gör →</a></div>`;
+    $('[data-closelink]', devBox).onclick = () => closeModal();
+    if (d.customer_id && d.customer_name && !$('[name=customer_id]', f).value && !customer)
+      f._pickCustomer({ id: d.customer_id, name: d.customer_name, phone: d.customer_phone });
+  };
+  const lookup = () => {
+    const s = f.serial.value.trim();
+    if (!s) { devBox.innerHTML = ''; found = null; mode = ''; return; }
+    const raw = DB.devices.get(serialKey(s));
+    found = raw ? devView(raw) : null;
+    if (found) { if (mode !== 'found:' + found.id) renderFound(found); } else renderNew();
+  };
+  f.serial.addEventListener('input', debounce(lookup, 250));
+  f.serial.addEventListener('keydown', e => {      // barkod okuyucular Enter gönderir
+    if (e.key === 'Enter') { e.preventDefault(); lookup(); $('[name=customer_name]', f).focus(); }
+  });
+  if (serial) lookup();
+
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('button[type=submit]', m); btn.disabled = true;
+    try {
+      lookup();
+      const v = formObj(f);
+      const payload = { complaint: v.complaint, accessories: v.accessories, priority: v.priority, technician: v.technician, ...custPayload(v) };
+      if (found) payload.device_id = found.id;
+      else payload.device = { serial: v.serial, type: v.type, brand: v.brand, model: v.model };
+      const id = await createRepair(payload);
+      closeModal();
+      for (let i = 0; i < 30 && !DB.repairs.has(id); i++) await wait(100);
+      const r = DB.repairs.get(id);
+      toast(`Servis kaydı ${r ? rno(r) : ''} oluşturuldu`);
+      if (r) openRepair(id);
+    } catch (err) { toast(fbError(err), 'err'); btn.disabled = false; }
+  });
+}
+
+function openRepair(id) {
+  const raw = DB.repairs.get(id);
+  if (!raw) return toast('Servis kaydı bulunamadı', 'err');
+  const r = repView(raw);
+  const logItem = l => `<li class="${STATUS[l.status] || ''}"><span class="dot"></span><div><b>${esc(l.status || 'Not')}</b>${l.note ? `<p>${esc(l.note)}</p>` : ''}<small>${fmtDate(l.at, true)}${l.by ? ' · ' + esc(l.by.split('@')[0]) : ''}</small></div></li>`;
+  const logs = [...(r.log || [])].reverse();
+  const m = openModal({
+    size: 'xl',
+    title: `<span class="mono">${rno(r)}</span> <span id="hdrChip">${chip(r.status)}</span>${urgent(r)}`,
+    body: `<div class="repair-layout">
+      <form id="rf" autocomplete="off">
+        <div class="info-strip">
+          <a href="#/device/${encodeURIComponent(r.device_id)}" class="info-block" data-closelink>${icon(typeIcon(r.device_type), 'big')}
+            <div><small>Cihaz · ${esc(r.device_type || '')}</small><b>${devName(r)}</b><span class="mono">${esc(r.serial || '')}</span></div></a>
+          <a ${r.customer_id && r.customer_name ? `href="#/customer/${r.customer_id}" data-closelink` : ''} class="info-block">${icon('building', 'big')}
+            <div><small>Birim / Kişi</small><b>${esc(r.customer_name || '—')}</b><span>${esc(r.customer_phone || '')}</span></div></a>
+        </div>
+        <input type="hidden" name="status" value="${esc(r.status)}">
+        <div class="track" id="track">${FLOW.map(s => `<button type="button" data-st="${s}" class="${STATUS[s]}">${s}</button>`).join('')}</div>
+        <div class="cancel-row"><button type="button" data-st="İptal">İptal edildi olarak işaretle</button></div>
+        <div class="grid-2">
+          ${field('Öncelik', sel('priority', ['Normal', 'Acil'], r.priority))}
+          ${field('Teknisyen', inp('technician', r.technician))}
+        </div>
+        ${field('Arıza / şikayet', ta('complaint', r.complaint, 'rows="2"'))}
+        ${field('Teknik tespit', ta('diagnosis', r.diagnosis, 'rows="2" placeholder="İnceleme sonucu bulunan arıza…"'))}
+        ${field('Yapılan işlemler', ta('operations', r.operations, 'rows="3" placeholder="Örn: Fuser ünitesi değiştirildi, genel bakım yapıldı…"'))}
+        <div class="grid-2">
+          ${field('Kullanılan parçalar', ta('parts', r.parts, 'rows="2" placeholder="Parça adı, adet…"'))}
+          ${field('Yanında gelenler', ta('accessories', r.accessories, 'rows="2"'))}
+        </div>
+        <div class="grid-2">
+          ${field('Geliş tarihi', inp('received_at', toInputDt(r.received_at), 'type="datetime-local"'))}
+          ${field('Teslim tarihi', inp('delivered_at', toInputDt(r.delivered_at), 'type="datetime-local"'))}
+        </div>
+      </form>
+      <aside class="repair-side">
+        <h4>İşlem geçmişi</h4>
+        <ol class="log" id="log">${logs.map(logItem).join('')}</ol>
+        <form id="lf" class="log-add"><input name="note" placeholder="Not ekle…" autocomplete="off"><button class="btn sm outline">Ekle</button></form>
+      </aside>
+    </div>`,
+    footer: `<button class="btn ghost danger-text" data-del>${icon('trash')} Sil</button><span class="spacer"></span>
+      <button class="btn outline" data-print>${icon('printer')} Servis Formu Yazdır</button>
+      <button class="btn primary" type="submit" form="rf">${icon('check')} Kaydet</button>`,
+  });
+  const f = $('#rf', m);
+  const paintTrack = () => {
+    const cur = f.status.value, idx = FLOW.indexOf(cur);
+    $$('#track button', m).forEach((b, i) => { b.classList.toggle('on', b.dataset.st === cur); b.classList.toggle('past', idx > -1 && i < idx); });
+    $('.cancel-row button', m).classList.toggle('on', cur === 'İptal');
+    $('#hdrChip', m).innerHTML = chip(cur);
+    if (cur === 'Teslim Edildi' && !f.delivered_at.value) f.delivered_at.value = toInputDt(nowStr());
+  };
+  $$('[data-st]', m).forEach(b => b.onclick = () => { f.status.value = b.dataset.st; paintTrack(); });
+  paintTrack();
+  $$('[data-closelink]', m).forEach(a => a.addEventListener('click', () => closeModal()));
+
+  f.addEventListener('submit', e => {
+    e.preventDefault();
+    updateRepair(id, formObj(f));
+    toast('Servis kaydı güncellendi'); closeModal();
+  });
+  $('#lf', m).addEventListener('submit', e => {
+    e.preventDefault();
+    const note = e.target.note.value.trim(); if (!note) return;
+    $('#log', m).insertAdjacentHTML('afterbegin', logItem(addRepairNote(id, note)));
+    e.target.reset();
+  });
+  $('[data-print]', m).onclick = () => printReceipt({ ...r, ...formObj(f) });
+  $('[data-del]', m).onclick = async () => {
+    if (!await confirmBox(`<b>${rno(r)}</b> numaralı servis kaydı kalıcı olarak silinecek.`)) return;
+    fire(ref('repairs', id).delete()); toast('Servis kaydı silindi'); closeModal();
+  };
+}
+
+function deviceForm(d = null) {
+  const m = openModal({
+    title: d ? 'Cihazı düzenle' : 'Yeni cihaz', size: 'lg',
+    body: `<form id="df" autocomplete="off">
+      <div class="grid-2">
+        ${field('Seri numarası', inp('serial', d?.serial, 'required class="mono"'))}
+        ${field('Cihaz türü', sel('type', TYPES, d?.type || 'Masaüstü Bilgisayar'))}
+      </div>
+      <div class="grid-2">
+        ${field('Marka', inp('brand', d?.brand, 'list="brands"'))}
+        ${field('Model', inp('model', d?.model))}
+      </div>
+      <div class="section-title sep">Cihaz sahibi (birim / kişi)</div>
+      ${customerFields()}
+      ${field('Notlar', ta('notes', d?.notes, 'rows="2" placeholder="Demirbaş no, bulunduğu oda, garanti durumu…"'))}
+    </form>`,
+    footer: `<button class="btn ghost" data-cancel>Vazgeç</button><button class="btn primary" type="submit" form="df">${icon('check')} Kaydet</button>`,
+  });
+  const f = $('#df', m);
+  customerPicker(f, d?.customer_id && d.customer_name ? { id: d.customer_id, name: d.customer_name, phone: d.customer_phone } : null);
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = formObj(f);
+    const btn = $('button[type=submit]', m); btn.disabled = true;
+    try {
+      const id = await saveDevice(d, { serial: v.serial, type: v.type, brand: v.brand, model: v.model, notes: v.notes, ...custPayload(v) });
+      toast('Cihaz kaydedildi'); closeModal();
+      const target = '#/device/' + encodeURIComponent(id);
+      if (location.hash !== target) location.hash = target; else render();
+    } catch (err) { toast(fbError(err), 'err'); btn.disabled = false; }
+  });
+}
+
+function customerForm(c = null) {
+  const m = openModal({
+    title: c ? 'Düzenle' : 'Yeni birim / kişi',
+    body: `<form id="cf" autocomplete="off">
+      ${field('Ad (birim adı veya ad soyad)', inp('name', c?.name, 'required'))}
+      <div class="grid-2">
+        ${field('Telefon / Dahili', inp('phone', c?.phone))}
+        ${field('E-posta', inp('email', c?.email, 'type="email"'))}
+      </div>
+      ${field('Bağlı birim / müdürlük', inp('company', c?.company))}
+      ${field('Adres / Konum', ta('address', c?.address, 'rows="2" placeholder="Bina, kat, oda…"'))}
+      ${field('Notlar', ta('notes', c?.notes, 'rows="2"'))}
+    </form>`,
+    footer: `<button class="btn ghost" data-cancel>Vazgeç</button><button class="btn primary" type="submit" form="cf">${icon('check')} Kaydet</button>`,
+  });
+  $('#cf', m).addEventListener('submit', e => {
+    e.preventDefault();
+    try {
+      const id = saveUnit(c, formObj(e.target));
+      toast('Kaydedildi'); closeModal();
+      if (!c) location.hash = '#/customer/' + id;
+    } catch (err) { toast(fbError(err), 'err'); }
+  });
+}
+
+// ---------- dışa aktarma ----------
+function exportCsv() {
+  const q = v => { const s = String(v ?? ''); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const head = ['Kayıt No', 'Geliş', 'Teslim', 'Durum', 'Öncelik', 'Cihaz Türü', 'Marka', 'Model', 'Seri No', 'Birim / Kişi',
+    'Telefon', 'Arıza', 'Yanında Gelenler', 'Tespit', 'Yapılan İşlemler', 'Parçalar', 'Teknisyen'];
+  const rows = [...DB.repairs.values()].sort((a, b) => (a.no || 0) - (b.no || 0)).map(repView).map(r => [
+    r.no, r.received_at, r.delivered_at, r.status, r.priority, r.device_type, r.brand, r.model, r.serial, r.customer_name,
+    r.customer_phone, r.complaint, r.accessories, r.diagnosis, r.operations, r.parts, r.technician]);
+  const csv = '﻿' + [head, ...rows].map(row => row.map(q).join(';')).join('\r\n');
+  download(`servis_kayitlari_${nowStr().slice(0, 10)}.csv`, csv, 'text/csv;charset=utf-8');
+}
+function exportJson() {
+  const data = { exported_at: nowStr(), project: FIREBASE_CONFIG.projectId, collections: COL,
+    settings: DB.settings, units: [...DB.units.values()], devices: [...DB.devices.values()], repairs: [...DB.repairs.values()] };
+  download(`atolye_yedek_${nowStr().slice(0, 10)}.json`, JSON.stringify(data, null, 2), 'application/json');
+}
+
+// ---------- servis formu yazdırma ----------
+function printReceipt(r) {
+  const w = window.open('', '_blank', 'width=860,height=1000');
+  if (!w) return toast('Açılır pencere engellendi. Tarayıcıda bu siteye izin verin.', 'err');
+  const S = DB.settings;
+  const row = (k, v) => `<tr><th>${k}</th><td>${esc(v || '—')}</td></tr>`;
+  w.document.write(`<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Servis Formu ${rno(r)}</title>
+  <style>
+    @page{size:A4;margin:14mm}
+    body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:#111;font-size:12.5px;margin:0;padding:10px}
+    .head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:3px solid #111;padding-bottom:12px}
+    .head h1{margin:0;font-size:18px;max-width:440px;line-height:1.25}
+    .head p{margin:3px 0;color:#444}
+    .no{text-align:right;white-space:nowrap}.no b{font-size:22px;font-family:Consolas,monospace;display:block}
+    .title{text-align:center;font-weight:800;letter-spacing:.14em;margin:16px 0 4px;font-size:14px}
+    h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 6px;color:#444}
+    table{width:100%;border-collapse:collapse}
+    th,td{border:1px solid #bbb;padding:7px 9px;text-align:left;vertical-align:top}
+    th{width:32%;background:#f3f3f3;font-weight:600}
+    td{white-space:pre-line}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+    .note{margin-top:18px;font-size:11px;color:#444;border-top:1px dashed #999;padding-top:8px;white-space:pre-line}
+    .sign{display:grid;grid-template-columns:1fr 1fr;gap:50px;margin-top:46px}
+    .sign div{border-top:1px solid #111;padding-top:6px;text-align:center;font-size:11.5px}
+  </style></head><body>
+    <div class="head">
+      <div><h1>${esc(S.shop_name)}</h1>${S.shop_address ? `<p>${esc(S.shop_address)}</p>` : ''}${S.shop_phone ? `<p>Tel: ${esc(S.shop_phone)}</p>` : ''}</div>
+      <div class="no"><span>Servis No</span><b>${rno(r)}</b><span>${fmtDate(r.received_at, true)}</span></div>
+    </div>
+    <div class="title">TEKNİK SERVİS FORMU</div>
+    <div class="two">
+      <div><h2>Birim / Kişi</h2><table>${row('Ad', r.customer_name)}${row('Telefon', r.customer_phone)}</table></div>
+      <div><h2>Cihaz</h2><table>${row('Tür', r.device_type)}${row('Marka / Model', [r.brand, r.model].filter(Boolean).join(' '))}${row('Seri No', r.serial)}</table></div>
+    </div>
+    <h2>Servis bilgileri</h2>
+    <table>${row('Arıza / şikayet', r.complaint)}${row('Yanında gelenler', r.accessories)}${row('Teknik tespit', r.diagnosis)}${row('Yapılan işlemler', r.operations)}${row('Kullanılan parçalar', r.parts)}${row('Durum', r.status)}${row('Teknisyen', r.technician)}${r.delivered_at ? row('Teslim tarihi', fmtDate(r.delivered_at, true)) : ''}</table>
+    ${S.receipt_note ? `<div class="note">${esc(S.receipt_note)}</div>` : ''}
+    <div class="sign"><div>Teslim Eden<br><small>Ad Soyad / İmza</small></div><div>Teslim Alan (Atölye)<br><small>Ad Soyad / İmza</small></div></div>
+    <script>window.onload=()=>setTimeout(()=>window.print(),200)<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+// ---------- genel arama ----------
+function setupSearch() {
+  const gs = $('#gsearch'), box = $('#gresults');
+  let items = [], selI = -1;
+  const close = () => { box.hidden = true; selI = -1; };
+  const go = it => { close(); gs.value = ''; gs.blur(); it.repair ? openRepair(it.repair) : (location.hash = it.href); };
+  const paint = () => $$('.item', box).forEach((el, i) => el.classList.toggle('sel', i === selI));
+  gs.addEventListener('input', debounce(() => {
+    const t = gs.value.trim();
+    if (t.length < 2) return close();
+    const devs = [...DB.devices.values()].filter(d => has(t, d.serial, d.brand, d.model)).map(devView)
+      .sort((a, b) => (trl(b.serial) === trl(t)) - (trl(a.serial) === trl(t))).slice(0, 6);
+    const reps = allRepairs().filter(r => repairMatches(r, t)).slice(0, 6);
+    const units = [...DB.units.values()].filter(u => has(t, u.name, u.company, u.phone)).slice(0, 5).map(unitView);
+    items = []; let html = '';
+    const add = (title, list, fn) => { if (!list.length) return; html += `<h6>${title}</h6>`; list.forEach(x => { const it = fn(x); html += `<button class="item" data-i="${items.length}">${it.html}</button>`; items.push(it); }); };
+    add('Cihazlar', devs, d => ({ href: '#/device/' + encodeURIComponent(d.id), html: `${icon(typeIcon(d.type))}<div><b class="mono">${esc(d.serial)}</b><small>${devName(d)} · ${esc(d.customer_name || 'sahibi yok')} · ${d.repair_count} servis</small></div>` }));
+    add('Servis kayıtları', reps, x => ({ repair: x.id, html: `${icon('clipboard')}<div><b>${rno(x)} · ${devName(x)}</b><small>${esc(x.status)} · ${esc(x.customer_name || '')} · ${fmtDate(x.received_at)}</small></div>` }));
+    add('Birimler / Kişiler', units, c => ({ href: '#/customer/' + c.id, html: `${icon('building')}<div><b>${esc(c.name)}</b><small>${esc(c.phone || '')} · ${c.device_count} cihaz</small></div>` }));
+    box.innerHTML = html || '<div class="none">Sonuç bulunamadı</div>';
+    box.hidden = false; selI = items.length ? 0 : -1; paint();
+  }, 150));
+  gs.addEventListener('keydown', e => {
+    if (box.hidden) return;
+    if (e.key === 'ArrowDown') { e.preventDefault(); selI = Math.min(items.length - 1, selI + 1); paint(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); selI = Math.max(0, selI - 1); paint(); }
+    else if (e.key === 'Enter' && items[selI]) { e.preventDefault(); go(items[selI]); }
+    else if (e.key === 'Escape') { close(); gs.blur(); }
+  });
+  box.addEventListener('mousedown', e => { const b = e.target.closest('.item'); if (b) { e.preventDefault(); go(items[+b.dataset.i]); } });
+  gs.addEventListener('blur', () => setTimeout(close, 150));
+}
+
+// ---------- yönlendirme ----------
+const ROUTES = { '': dashboard, repairs: repairsPage, devices: devicesPage, device: devicePage, customers: customersPage, customer: customerPage, settings: settingsPage };
+function render() {
+  if (DB.error && String(DB.error.code).includes('permission-denied')) return showRulesHelp();
+  if (!view().dataset.booted) return;
+  const parts = location.hash.replace(/^#\/?/, '').split('/');
+  const route = parts[0] || '', id = parts[1] ? decodeURIComponent(parts[1]) : null;
+  const navKey = route === 'device' ? 'devices' : route === 'customer' ? 'customers' : route;
+  $$('[data-route]').forEach(a => a.classList.toggle('active', a.dataset.route === navKey));
+  const fn = ROUTES[route] || dashboard;
+  try {
+    const refresher = fn(id);
+    refreshCurrent = typeof refresher === 'function' ? refresher : () => {
+      if (!/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) { const y = scrollY; fn(id); scrollTo(0, y); }
+    };
+  } catch (e) { console.error(e); view().innerHTML = `<div class="card">${empty(e.message, 'alert')}</div>`; }
+}
+function refreshBadge() {
+  const n = [...DB.repairs.values()].filter(r => !CLOSED.includes(r.status)).length;
+  $('#openBadge').textContent = n || '';
+}
+function applySettings() {
+  const name = DB.settings.shop_name || DEFAULT_SETTINGS.shop_name;
+  $$('.js-shop').forEach(el => el.textContent = name);
+  document.title = name + ' — Servis Paneli';
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('.modal-wrap') && !t.closest('[data-repair],[data-copy]')) return;
+  const c = t.closest('[data-copy]'); if (c) return copyText(c.dataset.copy);
+  if (t.closest('[data-new]')) return newRepair();
+  const r = t.closest('[data-repair]'); if (r) return openRepair(r.dataset.repair);
+  const h = t.closest('[data-href]'); if (h) { location.hash = h.dataset.href; return; }
+  const g = t.closest('[data-goto-status]');
+  if (g) { RS.status = g.dataset.gotoStatus; RS.q = ''; if (location.hash === '#/repairs') render(); else location.hash = '#/repairs'; }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const top = $$('.modal-wrap').pop();
+    if (top) { top.id === 'confirm' ? $('[data-no]', top)?.click() : closeModal(top.id); }
+  }
+  if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); $('#gsearch').focus(); }
+});
+window.addEventListener('hashchange', () => { closeModal(); render(); window.scrollTo(0, 0); });
+
+// ---------- giriş ----------
+function setupLogin() {
+  const form = $('#loginForm'), err = $('#loginErr'), btn = $('#loginBtn');
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    err.hidden = true; btn.disabled = true; btn.textContent = 'Giriş yapılıyor…';
+    try { await auth.signInWithEmailAndPassword(form.email.value.trim(), form.password.value); }
+    catch (ex) {
+      const c = ex.code || '';
+      err.textContent = /invalid|wrong-password|user-not-found/.test(c) ? 'E-posta veya şifre hatalı.'
+        : c.includes('too-many') ? 'Çok fazla deneme yapıldı. Biraz sonra tekrar deneyin.'
+        : c.includes('network') ? 'İnternet bağlantısı yok.' : (ex.message || 'Giriş yapılamadı');
+      err.hidden = false;
+    } finally { btn.disabled = false; btn.textContent = 'Giriş yap'; }
+  });
+  $('#logoutBtn').innerHTML = icon('logout');
+  $('#logoutBtn').onclick = async () => { if (await confirmBox('Bu cihazda oturum kapatılsın mı?', 'Çıkış yap')) auth.signOut(); };
+}
+
+(function init() {
+  fillIcons();
+  setupSearch();
+  applySettings();
+  if (typeof firebase === 'undefined') {
+    $('#loginInfo').textContent = 'Firebase yüklenemedi. İnternet bağlantınızı kontrol edin.';
+    return;
+  }
+  firebase.initializeApp(FIREBASE_CONFIG);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  db.enablePersistence({ synchronizeTabs: true }).catch(() => { });   // çevrimdışı çalışma
+  setupLogin();
+  auth.onAuthStateChanged(u => {
+    user = u;
+    $('#loginScreen').hidden = !!u;
+    $('#loginInfo').textContent = 'Atölye hesabınızla giriş yapın.';
+    if (u) {
+      $('#userMail').textContent = u.email || '';
+      view().innerHTML = '<div class="loading">Kayıtlar yükleniyor…</div>';
+      subscribe();
+    } else {
+      stopAll(); closeModal(); closeModal('confirm');
+      setTimeout(() => $('#loginForm [name=email]').focus(), 50);
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
