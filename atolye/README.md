@@ -17,19 +17,16 @@ Aynı hesapla giriş yapan herkes aynı kayıtları anlık görür.
 
 1. **Adres:** Panel bu deponun GitHub Pages sitesinde `atolye/` klasöründen açılır.
    Panel `https://slatrap-alt.github.io/acanlar-teklif/atolye/` adresinde açılır.
-2. **Firestore kuralı ekleyin:** [Firebase konsolu → Firestore → Kurallar](https://console.firebase.google.com/project/oykum-6de70/firestore/rules)
-   sayfasında, mevcut kuralları silmeden `match /databases/{database}/documents { … }` bloğunun içine ekleyip **Yayınla**'ya basın:
+2. **Firestore kuralı (bir kez, yönetici yapar):** Panele kendi hesabınızla ilk girişte, ekranda sizin kullanıcı kimliğinizle
+   hazırlanmış kural bloğu çıkar. "Kuralı kopyala" deyip [Firebase konsolu → Firestore → Kurallar](https://console.firebase.google.com/project/oykum-6de70/firestore/rules)
+   sayfasında, diğer kuralları silmeden `match /databases/{database}/documents {` satırının altına yapıştırın ve **Yayınla**'ya basın.
+   Daha önce eklenmiş `atolye_…` satırları varsa önce silin.
+3. **Kullanıcı eklemek:** Panelde *Ayarlar → Kullanıcılar → Kullanıcı ekle*. Arkadaşınız kendi e-posta/şifresiyle girer.
+   Bu hesaplar yalnızca atölye panelini görür; yetkisi *Yetkiyi kaldır* ile anında alınır.
 
-   ```
-   match /atolye_birimler/{id}  { allow read, write: if request.auth != null; }
-   match /atolye_cihazlar/{id}   { allow read, write: if request.auth != null; }
-   match /atolye_servisler/{id}  { allow read, write: if request.auth != null; }
-   match /atolye_ayarlar/{id}    { allow read, write: if request.auth != null; }
-   ```
-3. Panele mevcut Firebase hesabınızla (e-posta + şifre) giriş yapın. Atölye personeli için yeni hesap gerekiyorsa
-   Firebase konsolu → *Authentication* → *Users* → *Add user*.
-
-> Not: Yukarıdaki kural, bu Firebase projesinde hesabı olan **herkesin** atölye kayıtlarını okuyup yazabilmesi demektir.
+> Güvenlik: Kurala göre atölye verilerine sadece yönetici (siz) ve *atolye_yetkililer* listesindeki hesaplar erişir.
+> Diğer programlarınızın kuralları `request.auth != null` şeklindeyse, yeni açılan hesaplar o verilere de erişebilir;
+> o kuralları kendi kullanıcı kimliğinizle sınırlandırın.
 
 ## Özellikler
 
@@ -40,6 +37,7 @@ Aynı hesapla giriş yapan herkes aynı kayıtları anlık görür.
 - **Garanti bitiş tarihi:** garantili cihaz gelince uyarı
 - **Teknik rapor / hurda tespit tutanağı:** tek tuşla, imza alanlarıyla (imza isimleri Ayarlar'dan)
 - Logo; panelde, servis formunda ve raporlarda
+- Ayrı kullanıcı hesapları (Ayarlar → Kullanıcılar)
 
 - Seri numarası okutunca cihaz tanınır; daha önce kaç kez geldiği ve sahibi otomatik gelir
 - Durum akışı: Teslim Alındı → İnceleniyor → Parça Bekleniyor → Tamir Ediliyor → Hazır → Teslim Edildi (+ İptal)
